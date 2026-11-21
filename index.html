@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F4EF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="100 문장">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>100 문장</title>
+<style>
+  :root {
+    --bg: #F6F4EF;
+    --fg: #1D1C1A;
+    --muted: #8B887F;
+    --line: #DEDAD1;
+    --soft: #EAE7E0;
+    --accent: #2F7A65;
+    --accent-soft: #B4D5CA;
+    --ko: "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+    --ui: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141413;
+      --fg: #EDEBE6;
+      --muted: #8E8B84;
+      --line: #34332F;
+      --soft: #232220;
+      --accent: #6DBEA3;
+      --accent-soft: #2D4E44;
+    }
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--ui);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  #app {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding: calc(env(safe-area-inset-top) + 16px) 24px calc(env(safe-area-inset-bottom) + 24px);
+  }
+
+  /* Kopfzeile */
+  .bar { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+  .icon { width: 44px; height: 44px; margin: 0 -11px; display: grid; place-items: center; color: var(--muted); border-radius: 12px; }
+  .count { color: var(--muted); font-size: 15px; font-variant-numeric: tabular-nums; }
+
+  /* Start */
+  .home { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px 0 32px; }
+  h1 { font-family: var(--ko); font-size: 36px; font-weight: 700; letter-spacing: -0.01em; }
+  .sub { margin-top: 8px; color: var(--muted); font-size: 15px; }
+  .grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 10px; width: min(100%, 280px); margin-top: 44px; padding: 4px; }
+  .dot { display: block; aspect-ratio: 1; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--line); }
+  .dot.learn { background: var(--accent-soft); box-shadow: none; }
+  .dot.known { background: var(--accent); box-shadow: none; }
+
+  /* Buttons unten */
+  .foot { display: flex; flex-direction: column; gap: 10px; }
+  .foot.row { flex-direction: row; }
+  .foot.row .btn { flex: 1; }
+  .btn {
+    flex: none; height: 56px; border-radius: 16px; background: var(--soft);
+    font-size: 17px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    transition: transform .1s ease;
+  }
+  .btn:active { transform: scale(.98); }
+  .btn.main { background: var(--fg); color: var(--bg); }
+  .num { font-size: 14px; font-variant-numeric: tabular-nums; background: var(--bg); color: var(--fg); border-radius: 99px; padding: 2px 9px; }
+  .link { height: 44px; color: var(--muted); font-size: 15px; }
+  .done { text-align: center; color: var(--muted); font-size: 16px; line-height: 1.5; padding: 6px 0; }
+
+  /* Karte */
+  .card { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 24px 0 48px; cursor: pointer; }
+  .card.open { cursor: default; }
+  .tag { font-size: 13px; color: var(--muted); letter-spacing: .03em; }
+  .tag b { color: var(--accent); font-weight: 600; }
+  .de { font-size: 26px; line-height: 1.3; font-weight: 500; margin-top: 10px; letter-spacing: -0.01em; text-wrap: balance; }
+  .answer { visibility: hidden; opacity: 0; transform: translateY(6px); transition: opacity .25s, transform .25s, visibility 0s .25s; }
+  .card.open .answer { visibility: visible; opacity: 1; transform: none; transition: opacity .25s, transform .25s; }
+  .rule { display: block; width: 28px; height: 2px; border-radius: 2px; background: var(--line); margin: 28px 0 22px; }
+  .ko {
+    display: block; text-align: left; font-family: var(--ko); font-size: 30px; line-height: 1.35;
+    font-weight: 600; word-break: keep-all;
+  }
+  .spk { display: inline-flex; vertical-align: -3px; margin-left: 6px; color: var(--muted); }
+  .note { margin-top: 14px; font-size: 15px; line-height: 1.5; color: var(--muted); }
+
+  /* Liste */
+  .bar.sticky { position: sticky; top: 0; z-index: 1; background: var(--bg); margin: 0 -24px; padding: 0 24px; }
+  .list { list-style: none; margin-top: 4px; }
+  .list button {
+    width: 100%; display: grid; grid-template-columns: 10px 1fr; gap: 16px; align-items: start;
+    text-align: left; padding: 14px 0; border-bottom: 1px solid var(--line);
+  }
+  .list .dot { width: 10px; margin-top: 8px; }
+  .lk { display: block; font-family: var(--ko); font-size: 19px; font-weight: 600; line-height: 1.35; word-break: keep-all; }
+  .ld { display: block; font-size: 15px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+
+  .enter { animation: enter .22s ease-out; }
+  @keyframes enter { from { opacity: 0; transform: translateY(8px); } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="saetze.js"></script>
+<script>
+"use strict";
+
+// ---------- Einstellungen ----------
+const NEU_PRO_TAG = 5;                     // neue Sätze pro Tag
+const ABSTAENDE  = [0, 1, 3, 7, 14, 30, 60]; // Tage bis zur nächsten Wiederholung je Stufe
+const SITZT_AB   = 3;                     // ab dieser Stufe gilt ein Satz als gelernt
+const LUECKE     = 3;                     // falsch/neu → kommt nach so vielen Karten nochmal
+const KEY        = "100-saetze-v1";
+
+// ---------- Speicher ----------
+const heute = () => {
+  const d = new Date();
+  return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000);
+};
+
+function laden() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (s && s.cards) return s;
+  } catch (e) {}
+  return { cards: {}, day: 0, introToday: 0, extra: 0, sound: true };
+}
+let S = laden();
+function speichern() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function neuerTag() {
+  const t = heute();
+  if (S.day !== t) { S.day = t; S.introToday = 0; S.extra = 0; speichern(); }
+}
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+const IDS = SAETZE.map((_, i) => i + 1);
+const stufe = id => (S.cards[id] ? S.cards[id].l : -1);
+const punkt = id => { const l = stufe(id); return l >= SITZT_AB ? "known" : l >= 0 ? "learn" : ""; };
+const faellig = () => { const t = heute(); return IDS.filter(id => S.cards[id] && S.cards[id].d <= t); };
+const neue = () => IDS.filter(id => !S.cards[id]).slice(0, Math.max(0, NEU_PRO_TAG + S.extra - S.introToday));
+
+function mischen(a) {
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+// ---------- Vorlesen ----------
+const KANN_SPRECHEN = "speechSynthesis" in window;
+let stimme = null;
+function stimmeWaehlen() {
+  const ko = speechSynthesis.getVoices().filter(v => /^ko/i.test(v.lang));
+  stimme = ko.find(v => /premium/i.test(v.name)) || ko.find(v => /enhanced|erweitert/i.test(v.name)) || ko[0] || null;
+}
+if (KANN_SPRECHEN) { stimmeWaehlen(); speechSynthesis.onvoiceschanged = stimmeWaehlen; }
+function sprechen(text) {
+  if (!KANN_SPRECHEN) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "ko-KR";
+  if (stimme) u.voice = stimme;
+  u.rate = 0.85;
+  speechSynthesis.speak(u);
+}
+
+// ---------- Darstellung ----------
+const $app = document.getElementById("app");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const ICON = {
+  close: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  sound: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
+  mute:  '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>',
+};
+
+let Q = null;          // Warteschlange der heutigen Runde
+let cur = null;        // aktuelle Karte {id, mode: "intro" | "recall"}
+let aufgedeckt = false;
+let sperreBis = 0;     // schützt vor versehentlichem Doppeltippen
+let ansicht = "home";  // home | card | list
+
+function start() {
+  neuerTag();
+  const due = mischen(faellig()), fresh = neue(), q = [];
+  let di = 0;
+  fresh.forEach((id, i) => {
+    const bis = Math.round((i + 1) * due.length / (fresh.length + 1));
+    while (di < bis) q.push({ id: due[di++], mode: "recall" });
+    q.push({ id, mode: "intro" });
+  });
+  while (di < due.length) q.push({ id: due[di++], mode: "recall" });
+  Q = q;
+  weiter();
+}
+
+function weiter() {
+  cur = Q && Q.shift();
+  aufgedeckt = false;
+  if (!cur) { zurStart(); return; }
+  karte();
+  if (cur.mode === "intro" && S.sound) sprechen(SAETZE[cur.id - 1].ko);
+}
+
+function zurStart() {
+  Q = null; cur = null;
+  if (KANN_SPRECHEN) speechSynthesis.cancel();
+  startseite();
+}
+
+function startseite() {
+  ansicht = "home";
+  neuerTag();
+  let sitzt = 0, lernt = 0;
+  IDS.forEach(id => { const l = stufe(id); if (l >= SITZT_AB) sitzt++; else if (l >= 0) lernt++; });
+  const offen = faellig().length + neue().length;
+  const unberuehrt = IDS.filter(id => !S.cards[id]).length;
+
+  const sub = sitzt + lernt === 0 ? "100 Sätze für den Alltag" : `${sitzt} sitzen · ${lernt} im Lernen`;
+  let foot;
+  if (offen > 0) foot = `<button class="btn main" data-act="start">Lernen <span class="num">${offen}</span></button>`;
+  else if (sitzt === IDS.length) foot = `<p class="done">Alle ${IDS.length} Sätze sitzen. 축하해요!</p>`;
+  else if (unberuehrt > 0) foot = `<p class="done">Für heute geschafft.</p><button class="btn" data-act="more">5 neue Sätze</button>`;
+  else foot = `<p class="done">Für heute geschafft.<br>Morgen geht's weiter.</p>`;
+
+  $app.innerHTML = `
+    <header class="bar">
+      <span></span>
+      ${KANN_SPRECHEN ? `<button class="icon" data-act="sound" aria-label="Automatisch vorlesen: ${S.sound ? "an" : "aus"}">${S.sound ? ICON.sound : ICON.mute}</button>` : ""}
+    </header>
+    <section class="home">
+      <h1 lang="ko">100 문장</h1>
+      <p class="sub">${sub}</p>
+      <button class="grid" data-act="list" aria-label="Alle Sätze anzeigen">${IDS.map(id => `<i class="dot ${punkt(id)}"></i>`).join("")}</button>
+    </section>
+    <footer class="foot">${foot}<button class="link" data-act="list">Alle Sätze</button></footer>`;
+}
+
+function karte() {
+  ansicht = "card";
+  const s = SAETZE[cur.id - 1];
+  const intro = cur.mode === "intro";
+  $app.innerHTML = `
+    <header class="bar">
+      <button class="icon" data-act="home" aria-label="Beenden">${ICON.close}</button>
+      <span class="count">noch ${Q.length + 1}</span>
+    </header>
+    <section class="card enter${intro ? " open" : ""}" ${intro ? "" : 'data-act="reveal"'}>
+      <p class="tag">${esc(s.c)}${intro ? " <b>· Neu</b>" : ""}</p>
+      <p class="de">${esc(s.de)}</p>
+      <div class="answer">
+        <span class="rule"></span>
+        <button class="ko" lang="ko" data-act="speak">${esc(s.ko)}${KANN_SPRECHEN ? `<span class="spk">${ICON.sound}</span>` : ""}</button>
+        ${s.n ? `<p class="note">${esc(s.n)}</p>` : ""}
+      </div>
+    </section>
+    <footer class="foot row">${intro
+      ? `<button class="btn main" data-act="next">Weiter</button>`
+      : `<button class="btn main" data-act="reveal">Aufdecken</button>`}</footer>`;
+  sperreBis = Date.now() + 300;
+}
+
+function aufdecken() {
+  if (aufgedeckt || !cur || cur.mode === "intro") return;
+  aufgedeckt = true;
+  const card = $app.querySelector(".card");
+  card.classList.add("open");
+  card.removeAttribute("data-act");
+  $app.querySelector(".foot").innerHTML =
+    `<button class="btn" data-act="again">Nochmal</button><button class="btn main" data-act="good">Gewusst</button>`;
+  sperreBis = Date.now() + 300;
+  if (S.sound) sprechen(SAETZE[cur.id - 1].ko);
+}
+
+function antwort(art) {
+  const id = cur.id, t = heute();
+  if (art === "next") {               // neuer Satz gesehen
+    S.cards[id] = { l: 0, d: t };
+    S.introToday++;
+    Q.splice(Math.min(LUECKE, Q.length), 0, { id, mode: "recall" });
+  } else if (art === "again") {       // nicht gewusst → gleich nochmal, Stufe zurück auf 0
+    S.cards[id] = { l: 0, d: t };
+    Q.splice(Math.min(LUECKE, Q.length), 0, { id, mode: "recall" });
+  } else {                            // gewusst → eine Stufe höher, später wiederholen
+    const c = S.cards[id];
+    c.l = Math.min(c.l + 1, ABSTAENDE.length - 1);
+    c.d = t + ABSTAENDE[c.l];
+  }
+  speichern();
+  weiter();
+}
+
+function liste() {
+  ansicht = "list";
+  $app.innerHTML = `
+    <header class="bar sticky">
+      <button class="icon" data-act="home" aria-label="Zurück">${ICON.close}</button>
+      <span class="count">Alle Sätze</span>
+    </header>
+    <ol class="list">${SAETZE.map((s, i) => `
+      <li><button data-act="say" data-id="${i + 1}">
+        <i class="dot ${punkt(i + 1)}"></i>
+        <span><span class="lk" lang="ko">${esc(s.ko)}</span><span class="ld">${esc(s.de)}</span></span>
+      </button></li>`).join("")}
+    </ol>`;
+  window.scrollTo(0, 0);
+}
+
+// ---------- Bedienung ----------
+$app.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]");
+  if (!el || Date.now() < sperreBis) return;
+  switch (el.dataset.act) {
+    case "start":  start(); break;
+    case "more":   S.extra += 5; speichern(); start(); break;
+    case "home":   zurStart(); break;
+    case "list":   liste(); break;
+    case "sound":  S.sound = !S.sound; speichern(); startseite(); break;
+    case "reveal": aufdecken(); break;
+    case "speak":  sprechen(SAETZE[cur.id - 1].ko); break;
+    case "say":    sprechen(SAETZE[+el.dataset.id - 1].ko); break;
+    case "next":   antwort("next"); break;
+    case "again":  antwort("again"); break;
+    case "good":   antwort("good"); break;
+  }
+});
+
+// Tastatur (am Computer): Leertaste = aufdecken/weiter, ← = nochmal, → = gewusst, Esc = beenden
+document.addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest("button")) return;
+  const k = e.key;
+  if (!cur) { if (k === "Enter" && $app.querySelector('[data-act="start"]')) start(); return; }
+  if (k === "Escape") return zurStart();
+  if (cur.mode === "intro") { if (k === " " || k === "Enter" || k === "ArrowRight") { e.preventDefault(); antwort("next"); } return; }
+  if (!aufgedeckt) { if (k === " " || k === "Enter") { e.preventDefault(); aufdecken(); } return; }
+  if (k === "ArrowLeft" || k === "1") antwort("again");
+  else if (k === "ArrowRight" || k === "2") antwort("good");
+});
+
+// Neuer Tag, während die App offen im Hintergrund lag
+document.addEventListener("visibilitychange", () => { if (!document.hidden && ansicht === "home") startseite(); });
+
+startseite();
+
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>
