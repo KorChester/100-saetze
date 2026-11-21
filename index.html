@@ -110,12 +110,22 @@
 
   /* Liste */
   .bar.sticky { position: sticky; top: 0; z-index: 1; background: var(--bg); margin: 0 -24px; padding: 0 24px; }
-  .list { list-style: none; margin-top: 4px; }
-  .list button {
+  .list-hint { color: var(--muted); font-size: 13px; padding: 4px 0 6px; }
+  .list { list-style: none; }
+  .list li { border-bottom: 1px solid var(--line); }
+  .list .row {
     width: 100%; display: grid; grid-template-columns: 10px 1fr; gap: 16px; align-items: start;
-    text-align: left; padding: 14px 0; border-bottom: 1px solid var(--line);
+    text-align: left; padding: 14px 0;
   }
   .list .dot { width: 10px; margin-top: 8px; }
+  .dot.next { box-shadow: inset 0 0 0 2px var(--accent); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 0 14px 26px; animation: enter .18s ease-out; }
+  .chip {
+    height: 36px; padding: 0 14px; border-radius: 99px; background: var(--soft);
+    font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .chip svg { width: 18px; height: 18px; }
+  .chip.on { background: var(--accent); color: var(--bg); }
   .lk { display: block; font-family: var(--ko); font-size: 19px; font-weight: 600; line-height: 1.35; word-break: keep-all; }
   .ld { display: block; font-size: 15px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
 
@@ -136,6 +146,7 @@
 const NEU_PRO_TAG = 5;                     // neue Sätze pro Tag
 const ABSTAENDE  = [0, 1, 3, 7, 14, 30, 60]; // Tage bis zur nächsten Wiederholung je Stufe
 const SITZT_AB   = 3;                     // ab dieser Stufe gilt ein Satz als gelernt
+const KANN_SCHON = 5;                     // „Kann ich schon“ → diese Stufe (nächste Kontrolle in 30 Tagen)
 const LUECKE     = 3;                     // falsch/neu → kommt nach so vielen Karten nochmal
 const KEY        = "100-saetze-v1";
 
@@ -150,9 +161,10 @@ function laden() {
     const s = JSON.parse(localStorage.getItem(KEY));
     if (s && s.cards) return s;
   } catch (e) {}
-  return { cards: {}, day: 0, introToday: 0, extra: 0, sound: true };
+  return { cards: {}, day: 0, introToday: 0, extra: 0, sound: true, prio: [] };
 }
 let S = laden();
+S.prio = S.prio || [];   // Sätze, die als Nächstes neu drankommen sollen
 function speichern() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 function neuerTag() {
   const t = heute();
@@ -164,7 +176,11 @@ const IDS = SAETZE.map((_, i) => i + 1);
 const stufe = id => (S.cards[id] ? S.cards[id].l : -1);
 const punkt = id => { const l = stufe(id); return l >= SITZT_AB ? "known" : l >= 0 ? "learn" : ""; };
 const faellig = () => { const t = heute(); return IDS.filter(id => S.cards[id] && S.cards[id].d <= t); };
-const neue = () => IDS.filter(id => !S.cards[id]).slice(0, Math.max(0, NEU_PRO_TAG + S.extra - S.introToday));
+const neue = () => {
+  const vor = S.prio.filter(id => !S.cards[id]);
+  const rest = IDS.filter(id => !S.cards[id] && !vor.includes(id));
+  return [...vor, ...rest].slice(0, Math.max(0, NEU_PRO_TAG + S.extra - S.introToday));
+};
 
 function mischen(a) {
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
@@ -301,6 +317,7 @@ function antwort(art) {
   if (art === "next") {               // neuer Satz gesehen
     S.cards[id] = { l: 0, d: t };
     S.introToday++;
+    S.prio = S.prio.filter(x => x !== id);
     Q.splice(Math.min(LUECKE, Q.length), 0, { id, mode: "recall" });
   } else if (art === "again") {       // nicht gewusst → gleich nochmal, Stufe zurück auf 0
     S.cards[id] = { l: 0, d: t };
@@ -321,13 +338,55 @@ function liste() {
       <button class="icon" data-act="home" aria-label="Zurück">${ICON.close}</button>
       <span class="count">Alle Sätze</span>
     </header>
-    <ol class="list">${SAETZE.map((s, i) => `
-      <li><button data-act="say" data-id="${i + 1}">
-        <i class="dot ${punkt(i + 1)}"></i>
-        <span><span class="lk" lang="ko">${esc(s.ko)}</span><span class="ld">${esc(s.de)}</span></span>
-      </button></li>`).join("")}
-    </ol>`;
+    <p class="list-hint">Satz antippen zum Anhören, Überspringen oder Vorziehen.</p>
+    <ol class="list">${IDS.map(zeile).join("")}</ol>`;
   window.scrollTo(0, 0);
+}
+
+let aufgeklappt = 0;   // in der Liste geöffneter Satz
+
+function zeile(id) {
+  const s = SAETZE[id - 1], l = stufe(id), vor = l < 0 && S.prio.includes(id);
+  let chips = "";
+  if (aufgeklappt === id) {
+    chips = `<div class="chips">
+      ${KANN_SPRECHEN ? `<button class="chip" data-act="say" data-id="${id}">${ICON.sound}Anhören</button>` : ""}
+      ${l >= SITZT_AB
+        ? `<button class="chip" data-act="relearn" data-id="${id}">Wieder üben</button>`
+        : `<button class="chip" data-act="known" data-id="${id}">Kann ich schon</button>`}
+      ${l < 0 ? `<button class="chip${vor ? " on" : ""}" data-act="prio" data-id="${id}">${vor ? "Kommt als Nächstes ✓" : "Als Nächstes lernen"}</button>` : ""}
+    </div>`;
+  }
+  return `<li data-id="${id}">
+    <button class="row" data-act="toggle" data-id="${id}" aria-expanded="${aufgeklappt === id}">
+      <i class="dot ${punkt(id)}${vor ? " next" : ""}"></i>
+      <span><span class="lk" lang="ko">${esc(s.ko)}</span><span class="ld">${esc(s.de)}</span></span>
+    </button>${chips}</li>`;
+}
+
+function zeileNeu(id) {
+  const li = $app.querySelector(`li[data-id="${id}"]`);
+  if (li) li.outerHTML = zeile(id);
+}
+
+function aufklappen(id) {
+  const vorher = aufgeklappt;
+  aufgeklappt = vorher === id ? 0 : id;
+  if (vorher) zeileNeu(vorher);
+  if (aufgeklappt) zeileNeu(aufgeklappt);
+}
+
+function listenAktion(art, id) {
+  if (art === "known") {            // kann sie schon → zählt als gelernt, Kontrolle in 30 Tagen
+    S.cards[id] = { l: KANN_SCHON, d: heute() + ABSTAENDE[KANN_SCHON] };
+    S.prio = S.prio.filter(x => x !== id);
+  } else if (art === "relearn") {   // doch wieder üben → ist in der nächsten Runde dran
+    S.cards[id] = { l: 0, d: heute() };
+  } else if (art === "prio") {      // als Nächstes neu lernen (oder wieder zurücknehmen)
+    S.prio = S.prio.includes(id) ? S.prio.filter(x => x !== id) : [...S.prio, id];
+  }
+  speichern();
+  zeileNeu(id);
 }
 
 // ---------- Bedienung ----------
@@ -338,7 +397,11 @@ $app.addEventListener("click", e => {
     case "start":  start(); break;
     case "more":   S.extra += 5; speichern(); start(); break;
     case "home":   zurStart(); break;
-    case "list":   liste(); break;
+    case "list":   aufgeklappt = 0; liste(); break;
+    case "toggle": aufklappen(+el.dataset.id); break;
+    case "known":
+    case "relearn":
+    case "prio":   listenAktion(el.dataset.act, +el.dataset.id); break;
     case "sound":  S.sound = !S.sound; speichern(); startseite(); break;
     case "reveal": aufdecken(); break;
     case "speak":  sprechen(SAETZE[cur.id - 1].ko); break;

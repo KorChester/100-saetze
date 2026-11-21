@@ -11,6 +11,10 @@ Eine minimalistische Lern-App: genau 100 koreanische Alltagssätze, auswendig ge
 - Ein Satz **sitzt**, wenn er dreimal mit Abstand gewusst wurde. Die 100 Punkte auf der Startseite zeigen den Fortschritt.
 - Antippen des koreanischen Satzes liest ihn vor. Der Lautsprecher oben rechts schaltet das automatische Vorlesen an oder aus.
 - Fertig für heute? Mit „5 neue Sätze" geht es freiwillig weiter.
+- Unter **Alle Sätze** einen Satz antippen:
+  - **Kann ich schon** → wird übersprungen und zählt als gelernt (kurze Kontrolle nach 30 Tagen).
+  - **Als Nächstes lernen** → kommt bei den nächsten neuen Sätzen zuerst dran.
+  - **Wieder üben** → ein gelernter Satz kommt in der nächsten Runde wieder.
 
 Der Fortschritt wird nur auf dem Handy gespeichert. Es gibt kein Konto und keine Cloud.
 

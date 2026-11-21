@@ -1,6 +1,6 @@
 // Macht die App offline nutzbar. Öffnet sofort aus dem Speicher
 // und holt im Hintergrund die neueste Version (gilt ab dem nächsten Öffnen).
-const CACHE = "100-saetze-v1";
+const CACHE = "100-saetze-v2";
 const DATEIEN = ["./", "./index.html", "./saetze.js", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
