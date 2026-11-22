@@ -90,6 +90,12 @@
   .btn.main { background: var(--fg); color: var(--bg); }
   .num { font-size: 14px; font-variant-numeric: tabular-nums; background: var(--bg); color: var(--fg); border-radius: 99px; padding: 2px 9px; }
   .link { height: 44px; color: var(--muted); font-size: 15px; }
+  .sig { display: flex; align-items: flex-end; justify-content: center; gap: 3px; font-size: 12px; letter-spacing: .02em; color: var(--muted); margin-top: -4px; }
+  .katze svg { display: block; width: 20px; height: 20px; }
+  @media (max-height: 700px) {
+    .home { padding: 8px 0 16px; }
+    .grid { margin-top: 28px; width: min(100%, 250px); }
+  }
   .done { text-align: center; color: var(--muted); font-size: 16px; line-height: 1.5; padding: 6px 0; }
 
   /* Karte */
@@ -188,19 +194,26 @@ function mischen(a) {
 }
 
 // ---------- Vorlesen ----------
-const KANN_SPRECHEN = "speechSynthesis" in window;
-let stimme = null;
-function stimmeWaehlen() {
-  const ko = speechSynthesis.getVoices().filter(v => /^ko/i.test(v.lang));
-  stimme = ko.find(v => /premium/i.test(v.name)) || ko.find(v => /enhanced|erweitert/i.test(v.name)) || ko[0] || null;
+// Aufnahmen in audio/001.mp3 … audio/100.mp3 (erzeugt mit werkzeuge/audio.py).
+// Nur falls eine Datei fehlt, springt die Stimme des Handys ein.
+const player = new Audio();
+player.preload = "auto";
+
+function sprechen(id) {
+  stummschalten();
+  player.src = `audio/${String(id).padStart(3, "0")}.mp3`;
+  player.play().catch(e => { if (e.name !== "AbortError") handyStimme(SAETZE[id - 1].ko); });
 }
-if (KANN_SPRECHEN) { stimmeWaehlen(); speechSynthesis.onvoiceschanged = stimmeWaehlen; }
-function sprechen(text) {
-  if (!KANN_SPRECHEN) return;
-  speechSynthesis.cancel();
+
+function stummschalten() {
+  player.pause();
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+}
+
+function handyStimme(text) {
+  if (!("speechSynthesis" in window)) return;
   const u = new SpeechSynthesisUtterance(text);
   u.lang = "ko-KR";
-  if (stimme) u.voice = stimme;
   u.rate = 0.85;
   speechSynthesis.speak(u);
 }
@@ -211,6 +224,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 const ICON = {
   close: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   sound: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
+  katze: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 11.5 L11.2 5.5 L14.2 8.3 Q16 7.8 17.8 8.3 L20.8 5.5 L21 11.5 Q22.2 14 20 16 Q24 19 23.5 24.5 Q23 27.5 16 27.5 Q9 27.5 8.5 24.5 Q8 19 12 16 Q9.8 14 11 11.5 Z"/><path d="M23.2 25.5 Q27.5 25.5 27.5 21.5 Q27.5 18.5 25 18.5"/></svg>',
   mute:  '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>',
 };
 
@@ -239,12 +253,12 @@ function weiter() {
   aufgedeckt = false;
   if (!cur) { zurStart(); return; }
   karte();
-  if (cur.mode === "intro" && S.sound) sprechen(SAETZE[cur.id - 1].ko);
+  if (cur.mode === "intro" && S.sound) sprechen(cur.id);
 }
 
 function zurStart() {
   Q = null; cur = null;
-  if (KANN_SPRECHEN) speechSynthesis.cancel();
+  stummschalten();
   startseite();
 }
 
@@ -266,14 +280,16 @@ function startseite() {
   $app.innerHTML = `
     <header class="bar">
       <span></span>
-      ${KANN_SPRECHEN ? `<button class="icon" data-act="sound" aria-label="Automatisch vorlesen: ${S.sound ? "an" : "aus"}">${S.sound ? ICON.sound : ICON.mute}</button>` : ""}
+      <button class="icon" data-act="sound" aria-label="Automatisch vorlesen: ${S.sound ? "an" : "aus"}">${S.sound ? ICON.sound : ICON.mute}</button>
     </header>
     <section class="home">
       <h1 lang="ko">100 문장</h1>
       <p class="sub">${sub}</p>
       <button class="grid" data-act="list" aria-label="Alle Sätze anzeigen">${IDS.map(id => `<i class="dot ${punkt(id)}"></i>`).join("")}</button>
     </section>
-    <footer class="foot">${foot}<button class="link" data-act="list">Alle Sätze</button></footer>`;
+    <footer class="foot">${foot}<button class="link" data-act="list">Alle Sätze</button>
+      <p class="sig">made by Chang for Nina<span class="katze">${ICON.katze}</span></p>
+    </footer>`;
 }
 
 function karte() {
@@ -290,7 +306,7 @@ function karte() {
       <p class="de">${esc(s.de)}</p>
       <div class="answer">
         <span class="rule"></span>
-        <button class="ko" lang="ko" data-act="speak">${esc(s.ko)}${KANN_SPRECHEN ? `<span class="spk">${ICON.sound}</span>` : ""}</button>
+        <button class="ko" lang="ko" data-act="speak">${esc(s.ko)}<span class="spk">${ICON.sound}</span></button>
         ${s.n ? `<p class="note">${esc(s.n)}</p>` : ""}
       </div>
     </section>
@@ -309,7 +325,7 @@ function aufdecken() {
   $app.querySelector(".foot").innerHTML =
     `<button class="btn" data-act="again">Nochmal</button><button class="btn main" data-act="good">Gewusst</button>`;
   sperreBis = Date.now() + 300;
-  if (S.sound) sprechen(SAETZE[cur.id - 1].ko);
+  if (S.sound) sprechen(cur.id);
 }
 
 function antwort(art) {
@@ -350,7 +366,7 @@ function zeile(id) {
   let chips = "";
   if (aufgeklappt === id) {
     chips = `<div class="chips">
-      ${KANN_SPRECHEN ? `<button class="chip" data-act="say" data-id="${id}">${ICON.sound}Anhören</button>` : ""}
+      <button class="chip" data-act="say" data-id="${id}">${ICON.sound}Anhören</button>
       ${l >= SITZT_AB
         ? `<button class="chip" data-act="relearn" data-id="${id}">Wieder üben</button>`
         : `<button class="chip" data-act="known" data-id="${id}">Kann ich schon</button>`}
@@ -404,8 +420,8 @@ $app.addEventListener("click", e => {
     case "prio":   listenAktion(el.dataset.act, +el.dataset.id); break;
     case "sound":  S.sound = !S.sound; speichern(); startseite(); break;
     case "reveal": aufdecken(); break;
-    case "speak":  sprechen(SAETZE[cur.id - 1].ko); break;
-    case "say":    sprechen(SAETZE[+el.dataset.id - 1].ko); break;
+    case "speak":  sprechen(cur.id); break;
+    case "say":    sprechen(+el.dataset.id); break;
     case "next":   antwort("next"); break;
     case "again":  antwort("again"); break;
     case "good":   antwort("good"); break;

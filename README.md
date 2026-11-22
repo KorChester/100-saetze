@@ -21,7 +21,20 @@ Der Fortschritt wird nur auf dem Handy gespeichert. Es gibt kein Konto und keine
 ## Sätze ändern
 
 Alle Sätze stehen in `saetze.js`. Einen Satz einfach überschreiben. Die Reihenfolge nicht umsortieren, sobald gelernt wird, denn der Fortschritt hängt an der Position.
-Nach Änderungen in `sw.js` die Versionsnummer erhöhen (`100-saetze-v1` → `v2`), damit das Handy die neue Version lädt.
+
+Danach die Aussprache neu aufnehmen. Nur geänderte Sätze werden neu erzeugt:
+
+```bash
+pip install edge-tts
+```
+
+```bash
+python3 werkzeuge/audio.py
+```
+
+Die Aufnahmen liegen in `audio/001.mp3` … `audio/100.mp3`. Gesprochen von der Microsoft-Neuralstimme „SunHi“, etwas langsamer als normal. Stimme und Tempo stehen oben in `werkzeuge/audio.py`.
+
+Zum Schluss in `sw.js` die Versionsnummer erhöhen (z. B. `100-saetze-v3` → `v4`), damit das Handy die neue Version lädt.
 
 ## Aufs Handy bringen
 
