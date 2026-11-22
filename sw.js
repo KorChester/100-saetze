@@ -1,6 +1,6 @@
 // Macht die App offline nutzbar. Öffnet sofort aus dem Speicher
 // und holt im Hintergrund die neueste Version (gilt ab dem nächsten Öffnen).
-const CACHE = "100-saetze-v3";
+const CACHE = "100-saetze-v4";
 const DATEIEN = ["./", "./index.html", "./saetze.js", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png"];
 for (let i = 1; i <= 100; i++) DATEIEN.push(`./audio/${String(i).padStart(3, "0")}.mp3`);
 

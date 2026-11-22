@@ -66,20 +66,26 @@
   .bar { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
   .icon { width: 44px; height: 44px; margin: 0 -11px; display: grid; place-items: center; color: var(--muted); border-radius: 12px; }
   .count { color: var(--muted); font-size: 15px; font-variant-numeric: tabular-nums; }
+  .streak { color: var(--muted); font-size: 13px; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px 0 10px; margin-right: -10px; border-radius: 99px; color: var(--muted); font-size: 13px; }
+  .pill svg { width: 18px; height: 18px; }
 
   /* Start */
-  .home { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px 0 32px; }
+  .home { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px 0 28px; }
   h1 { font-family: var(--ko); font-size: 36px; font-weight: 700; letter-spacing: -0.01em; }
   .sub { margin-top: 8px; color: var(--muted); font-size: 15px; }
-  .grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 10px; width: min(100%, 280px); margin-top: 44px; padding: 4px; }
+  .grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 10px; width: min(100%, 280px); margin-top: 40px; padding: 4px; }
   .dot { display: block; aspect-ratio: 1; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--line); }
   .dot.learn { background: var(--accent-soft); box-shadow: none; }
   .dot.known { background: var(--accent); box-shadow: none; }
+  .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 16px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend .dot { width: 9px; }
 
-  /* Buttons unten */
+  /* Unterer Bereich */
   .foot { display: flex; flex-direction: column; gap: 10px; }
-  .foot.row { flex-direction: row; }
-  .foot.row .btn { flex: 1; }
+  .row { display: flex; gap: 10px; }
+  .row .btn { flex: 1; }
   .btn {
     flex: none; height: 56px; border-radius: 16px; background: var(--soft);
     font-size: 17px; font-weight: 600;
@@ -88,22 +94,29 @@
   }
   .btn:active { transform: scale(.98); }
   .btn.main { background: var(--fg); color: var(--bg); }
-  .num { font-size: 14px; font-variant-numeric: tabular-nums; background: var(--bg); color: var(--fg); border-radius: 99px; padding: 2px 9px; }
+  .goal { text-align: center; font-size: 16px; font-weight: 600; }
+  .goal .ok { color: var(--accent); }
+  .cap { text-align: center; font-size: 14px; line-height: 1.45; color: var(--muted); }
+  .goal + .cap { margin-top: -6px; }
+  .links { display: flex; justify-content: center; gap: 28px; }
   .link { height: 44px; color: var(--muted); font-size: 15px; }
+  .link.nudge { color: var(--accent); }
   .sig { display: flex; align-items: flex-end; justify-content: center; gap: 3px; font-size: 12px; letter-spacing: .02em; color: var(--muted); margin-top: -4px; }
   .katze svg { display: block; width: 20px; height: 20px; }
   @media (max-height: 700px) {
-    .home { padding: 8px 0 16px; }
-    .grid { margin-top: 28px; width: min(100%, 250px); }
+    .home { padding: 4px 0 12px; }
+    .sub { display: none; }
+    .grid { margin-top: 20px; width: min(100%, 230px); gap: 8px; }
   }
-  .done { text-align: center; color: var(--muted); font-size: 16px; line-height: 1.5; padding: 6px 0; }
 
   /* Karte */
-  .card { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 24px 0 48px; cursor: pointer; }
+  .card { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 24px 0 40px; cursor: pointer; }
   .card.open { cursor: default; }
   .tag { font-size: 13px; color: var(--muted); letter-spacing: .03em; }
   .tag b { color: var(--accent); font-weight: 600; }
   .de { font-size: 26px; line-height: 1.3; font-weight: 500; margin-top: 10px; letter-spacing: -0.01em; text-wrap: balance; }
+  .play { width: 88px; height: 88px; margin-top: 18px; border-radius: 50%; background: var(--soft); display: grid; place-items: center; }
+  .play svg { width: 36px; height: 36px; }
   .answer { visibility: hidden; opacity: 0; transform: translateY(6px); transition: opacity .25s, transform .25s, visibility 0s .25s; }
   .card.open .answer { visibility: visible; opacity: 1; transform: none; transition: opacity .25s, transform .25s; }
   .rule { display: block; width: 28px; height: 2px; border-radius: 2px; background: var(--line); margin: 28px 0 22px; }
@@ -112,6 +125,7 @@
     font-weight: 600; word-break: keep-all;
   }
   .spk { display: inline-flex; vertical-align: -3px; margin-left: 6px; color: var(--muted); }
+  .trans { margin-top: 8px; font-size: 19px; line-height: 1.4; }
   .note { margin-top: 14px; font-size: 15px; line-height: 1.5; color: var(--muted); }
 
   /* Liste */
@@ -119,7 +133,7 @@
   .list-hint { color: var(--muted); font-size: 13px; padding: 4px 0 6px; }
   .list { list-style: none; }
   .list li { border-bottom: 1px solid var(--line); }
-  .list .row {
+  .list .row-btn {
     width: 100%; display: grid; grid-template-columns: 10px 1fr; gap: 16px; align-items: start;
     text-align: left; padding: 14px 0;
   }
@@ -134,6 +148,21 @@
   .chip.on { background: var(--accent); color: var(--bg); }
   .lk { display: block; font-family: var(--ko); font-size: 19px; font-weight: 600; line-height: 1.35; word-break: keep-all; }
   .ld { display: block; font-size: 15px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+  .list-end { padding: 28px 0 4px; }
+
+  /* Sichern */
+  .page { flex: 1; display: flex; flex-direction: column; gap: 14px; padding-top: 24px; }
+  .page h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+  .text { font-size: 16px; line-height: 1.5; }
+  .text.muted { color: var(--muted); }
+  .small { font-size: 13px; color: var(--muted); text-align: center; }
+  .sep { height: 1px; background: var(--line); margin: 16px 0; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 96px); transform: translateX(-50%);
+    max-width: calc(100% - 48px); padding: 10px 16px; border-radius: 12px;
+    background: var(--fg); color: var(--bg); font-size: 14px; text-align: center; animation: enter .2s ease-out;
+  }
 
   .enter { animation: enter .22s ease-out; }
   @keyframes enter { from { opacity: 0; transform: translateY(8px); } }
@@ -149,11 +178,13 @@
 "use strict";
 
 // ---------- Einstellungen ----------
-const NEU_PRO_TAG = 5;                     // neue Sätze pro Tag
+const NEU_PRO_TAG = 5;                       // neue Sätze pro Tag
 const ABSTAENDE  = [0, 1, 3, 7, 14, 30, 60]; // Tage bis zur nächsten Wiederholung je Stufe
-const SITZT_AB   = 3;                     // ab dieser Stufe gilt ein Satz als gelernt
-const KANN_SCHON = 5;                     // „Kann ich schon“ → diese Stufe (nächste Kontrolle in 30 Tagen)
-const LUECKE     = 3;                     // falsch/neu → kommt nach so vielen Karten nochmal
+const SITZT_AB   = 3;                        // ab dieser Stufe gilt ein Satz als gelernt
+const KANN_SCHON = 5;                        // „Kann ich schon“ → diese Stufe (nächste Kontrolle in 30 Tagen)
+const LUECKE     = 3;                        // falsch/neu → kommt nach so vielen Karten nochmal
+const HOEREN     = 0.35;                     // Anteil gelernter Sätze, die als Hör-Karte kommen
+const SICHERN_NACH = 14;                     // nach so vielen Tagen ohne Sicherung wird „Sichern“ grün
 const KEY        = "100-saetze-v1";
 
 // ---------- Speicher ----------
@@ -161,16 +192,17 @@ const heute = () => {
   const d = new Date();
   return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000);
 };
+const datum = tag => new Date(tag * 86400000).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const LEER = () => ({ cards: {}, day: 0, introToday: 0, extra: 0, sound: true, prio: [], streak: 0, lastGoal: 0, backup: 0 });
 
 function laden() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
-    if (s && s.cards) return s;
+    if (s && s.cards) return Object.assign(LEER(), s);
   } catch (e) {}
-  return { cards: {}, day: 0, introToday: 0, extra: 0, sound: true, prio: [] };
+  return LEER();
 }
 let S = laden();
-S.prio = S.prio || [];   // Sätze, die als Nächstes neu drankommen sollen
 function speichern() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 function neuerTag() {
   const t = heute();
@@ -191,6 +223,19 @@ const neue = () => {
 function mischen(a) {
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
+}
+
+// Serie: Tage in Folge, an denen das Tagesziel erreicht wurde
+function serie() {
+  const t = heute();
+  return S.lastGoal === t || S.lastGoal === t - 1 ? S.streak : 0;
+}
+function zielErreicht() {
+  const t = heute();
+  if (S.lastGoal === t) return;
+  S.streak = S.lastGoal === t - 1 ? S.streak + 1 : 1;
+  S.lastGoal = t;
+  speichern();
 }
 
 // ---------- Vorlesen ----------
@@ -224,26 +269,37 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 const ICON = {
   close: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   sound: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
-  katze: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 11.5 L11.2 5.5 L14.2 8.3 Q16 7.8 17.8 8.3 L20.8 5.5 L21 11.5 Q22.2 14 20 16 Q24 19 23.5 24.5 Q23 27.5 16 27.5 Q9 27.5 8.5 24.5 Q8 19 12 16 Q9.8 14 11 11.5 Z"/><path d="M23.2 25.5 Q27.5 25.5 27.5 21.5 Q27.5 18.5 25 18.5"/></svg>',
   mute:  '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>',
+  katze: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 11.5 L11.2 5.5 L14.2 8.3 Q16 7.8 17.8 8.3 L20.8 5.5 L21 11.5 Q22.2 14 20 16 Q24 19 23.5 24.5 Q23 27.5 16 27.5 Q9 27.5 8.5 24.5 Q8 19 12 16 Q9.8 14 11 11.5 Z"/><path d="M23.2 25.5 Q27.5 25.5 27.5 21.5 Q27.5 18.5 25 18.5"/></svg>',
 };
 
 let Q = null;          // Warteschlange der heutigen Runde
-let cur = null;        // aktuelle Karte {id, mode: "intro" | "recall"}
+let cur = null;        // aktuelle Karte {id, mode: "intro" | "recall" | "listen"}
 let aufgedeckt = false;
 let sperreBis = 0;     // schützt vor versehentlichem Doppeltippen
-let ansicht = "home";  // home | card | list
+let ansicht = "home";  // home | card | list | backup
 
+function toast(text) {
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.textContent = text;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2800);
+}
+
+// ---------- Lernrunde ----------
 function start() {
   neuerTag();
+  // Gelernte Sätze kommen manchmal als Hör-Karte (nur mit Ton)
+  const modus = id => (S.sound && stufe(id) >= SITZT_AB && Math.random() < HOEREN ? "listen" : "recall");
   const due = mischen(faellig()), fresh = neue(), q = [];
   let di = 0;
   fresh.forEach((id, i) => {
     const bis = Math.round((i + 1) * due.length / (fresh.length + 1));
-    while (di < bis) q.push({ id: due[di++], mode: "recall" });
+    while (di < bis) { const d = due[di++]; q.push({ id: d, mode: modus(d) }); }
     q.push({ id, mode: "intro" });
   });
-  while (di < due.length) q.push({ id: due[di++], mode: "recall" });
+  while (di < due.length) { const d = due[di++]; q.push({ id: d, mode: modus(d) }); }
   Q = q;
   weiter();
 }
@@ -253,7 +309,7 @@ function weiter() {
   aufgedeckt = false;
   if (!cur) { zurStart(); return; }
   karte();
-  if (cur.mode === "intro" && S.sound) sprechen(cur.id);
+  if ((cur.mode === "intro" && S.sound) || cur.mode === "listen") sprechen(cur.id);
 }
 
 function zurStart() {
@@ -262,57 +318,45 @@ function zurStart() {
   startseite();
 }
 
-function startseite() {
-  ansicht = "home";
-  neuerTag();
-  let sitzt = 0, lernt = 0;
-  IDS.forEach(id => { const l = stufe(id); if (l >= SITZT_AB) sitzt++; else if (l >= 0) lernt++; });
-  const offen = faellig().length + neue().length;
-  const unberuehrt = IDS.filter(id => !S.cards[id]).length;
-
-  const sub = sitzt + lernt === 0 ? "100 Sätze für den Alltag" : `${sitzt} sitzen · ${lernt} im Lernen`;
-  let foot;
-  if (offen > 0) foot = `<button class="btn main" data-act="start">Lernen <span class="num">${offen}</span></button>`;
-  else if (sitzt === IDS.length) foot = `<p class="done">Alle ${IDS.length} Sätze sitzen. 축하해요!</p>`;
-  else if (unberuehrt > 0) foot = `<p class="done">Für heute geschafft.</p><button class="btn" data-act="more">5 neue Sätze</button>`;
-  else foot = `<p class="done">Für heute geschafft.<br>Morgen geht's weiter.</p>`;
-
-  $app.innerHTML = `
-    <header class="bar">
-      <span></span>
-      <button class="icon" data-act="sound" aria-label="Automatisch vorlesen: ${S.sound ? "an" : "aus"}">${S.sound ? ICON.sound : ICON.mute}</button>
-    </header>
-    <section class="home">
-      <h1 lang="ko">100 문장</h1>
-      <p class="sub">${sub}</p>
-      <button class="grid" data-act="list" aria-label="Alle Sätze anzeigen">${IDS.map(id => `<i class="dot ${punkt(id)}"></i>`).join("")}</button>
-    </section>
-    <footer class="foot">${foot}<button class="link" data-act="list">Alle Sätze</button>
-      <p class="sig">made by Chang for Nina<span class="katze">${ICON.katze}</span></p>
-    </footer>`;
+// Anleitungszeile + Knöpfe unten auf der Karte
+function fuss(text, knoepfe) {
+  return `<p class="cap">${text}</p><div class="row">${knoepfe}</div>`;
 }
+const KNOPF = {
+  weiter:    `<button class="btn main" data-act="next">Weiter</button>`,
+  aufdecken: `<button class="btn main" data-act="reveal">Aufdecken</button>`,
+  bewerten:  `<button class="btn" data-act="again">Nochmal</button><button class="btn main" data-act="good">Gewusst</button>`,
+};
 
 function karte() {
   ansicht = "card";
   const s = SAETZE[cur.id - 1];
-  const intro = cur.mode === "intro";
+  const intro = cur.mode === "intro", hoeren = cur.mode === "listen";
+  const hinweis = s.n ? `<p class="note">${esc(s.n)}</p>` : "";
+
+  const oben = hoeren
+    ? `<button class="play" data-act="speak" aria-label="Nochmal anhören">${ICON.sound}</button>`
+    : `<p class="de">${esc(s.de)}</p>`;
+  const loesung = hoeren
+    ? `<p class="ko" lang="ko">${esc(s.ko)}</p><p class="trans">${esc(s.de)}</p>`
+    : `<button class="ko" lang="ko" data-act="speak">${esc(s.ko)}<span class="spk">${ICON.sound}</span></button>`;
+  const unten = intro
+    ? fuss("Neuer Satz: anhören und laut nachsprechen.", KNOPF.weiter)
+    : hoeren
+      ? fuss("Hör genau hin: Was bedeutet der Satz?", KNOPF.aufdecken)
+      : fuss("Sag den Satz laut auf Koreanisch.", KNOPF.aufdecken);
+
   $app.innerHTML = `
     <header class="bar">
       <button class="icon" data-act="home" aria-label="Beenden">${ICON.close}</button>
       <span class="count">noch ${Q.length + 1}</span>
     </header>
     <section class="card enter${intro ? " open" : ""}" ${intro ? "" : 'data-act="reveal"'}>
-      <p class="tag">${esc(s.c)}${intro ? " <b>· Neu</b>" : ""}</p>
-      <p class="de">${esc(s.de)}</p>
-      <div class="answer">
-        <span class="rule"></span>
-        <button class="ko" lang="ko" data-act="speak">${esc(s.ko)}<span class="spk">${ICON.sound}</span></button>
-        ${s.n ? `<p class="note">${esc(s.n)}</p>` : ""}
-      </div>
+      <p class="tag">${esc(s.c)}${intro ? " <b>· Neu</b>" : hoeren ? " <b>· Hören</b>" : ""}</p>
+      ${oben}
+      <div class="answer"><span class="rule"></span>${loesung}${hinweis}</div>
     </section>
-    <footer class="foot row">${intro
-      ? `<button class="btn main" data-act="next">Weiter</button>`
-      : `<button class="btn main" data-act="reveal">Aufdecken</button>`}</footer>`;
+    <footer class="foot">${unten}</footer>`;
   sperreBis = Date.now() + 300;
 }
 
@@ -322,10 +366,10 @@ function aufdecken() {
   const card = $app.querySelector(".card");
   card.classList.add("open");
   card.removeAttribute("data-act");
-  $app.querySelector(".foot").innerHTML =
-    `<button class="btn" data-act="again">Nochmal</button><button class="btn main" data-act="good">Gewusst</button>`;
+  const frage = cur.mode === "listen" ? "Richtig verstanden?" : "Wusstest du es?";
+  $app.querySelector(".foot").innerHTML = fuss(frage, KNOPF.bewerten);
   sperreBis = Date.now() + 300;
-  if (S.sound) sprechen(cur.id);
+  if (S.sound && cur.mode === "recall") sprechen(cur.id);
 }
 
 function antwort(art) {
@@ -347,6 +391,67 @@ function antwort(art) {
   weiter();
 }
 
+// ---------- Startseite ----------
+function startseite() {
+  ansicht = "home";
+  neuerTag();
+  let gelernt = 0, lernt = 0;
+  IDS.forEach(id => { const l = stufe(id); if (l >= SITZT_AB) gelernt++; else if (l >= 0) lernt++; });
+  const wdh = faellig().length, nn = neue().length, offen = wdh + nn;
+  const unberuehrt = IDS.length - gelernt - lernt;
+  const begonnen = gelernt + lernt > 0;
+
+  if (offen === 0 && begonnen) zielErreicht();
+  const tage = serie();
+
+  let unten;
+  if (offen > 0) {
+    const teile = wdh && nn ? `${wdh} wiederholen + ${nn} neue`
+      : wdh ? `${wdh} ${wdh === 1 ? "Satz" : "Sätze"} wiederholen`
+      : `${nn} neue ${nn === 1 ? "Satz" : "Sätze"}`;
+    const min = Math.max(1, Math.round((wdh * 15 + nn * 40) / 60));
+    unten = `<p class="goal">Tagesziel für heute</p>
+      <p class="cap">${teile} · ca. ${min} Min.</p>
+      <button class="btn main" data-act="start">Lernen</button>`;
+  } else if (gelernt === IDS.length) {
+    unten = `<p class="goal"><span class="ok">✓</span> Alle ${IDS.length} Sätze gelernt</p>
+      <p class="cap">축하해요! Ab und zu kommen noch Wiederholungen.</p>`;
+  } else {
+    unten = `<p class="goal"><span class="ok">✓</span> Tagesziel erreicht</p>
+      <p class="cap">${unberuehrt > 0 ? "Morgen geht's weiter – mit 5 neuen Sätzen." : "Morgen geht's weiter."}</p>
+      ${unberuehrt > 0 ? `<button class="btn" data-act="more">Noch 5 neue Sätze lernen</button>` : ""}`;
+  }
+
+  const sichernFaellig = Object.keys(S.cards).length >= 10 && heute() - S.backup >= SICHERN_NACH;
+
+  $app.innerHTML = `
+    <header class="bar">
+      <span class="streak">${tage >= 2 ? `${tage} Tage in Folge` : ""}</span>
+      <button class="pill" data-act="sound" aria-label="Ton ${S.sound ? "ausschalten" : "einschalten"}">${S.sound ? ICON.sound + "Ton an" : ICON.mute + "Ton aus"}</button>
+    </header>
+    <section class="home">
+      <h1 lang="ko">100 문장</h1>
+      <p class="sub">100 Sätze für den Alltag</p>
+      <button class="grid" data-act="list" aria-label="Alle Sätze anzeigen">${IDS.map(id => `<i class="dot ${punkt(id)}"></i>`).join("")}</button>
+      <p class="legend">
+        <span><i class="dot known"></i>${gelernt} gelernt</span>
+        <span><i class="dot learn"></i>${lernt} im Lernen</span>
+        <span><i class="dot"></i>${unberuehrt} neu</span>
+      </p>
+    </section>
+    <footer class="foot">
+      ${unten}
+      <div class="links">
+        <button class="link" data-act="list">Alle Sätze</button>
+        <button class="link${sichernFaellig ? " nudge" : ""}" data-act="backup">Lernstand sichern</button>
+      </div>
+      <p class="sig">made by Chang for Nina<span class="katze">${ICON.katze}</span></p>
+    </footer>`;
+}
+
+// ---------- Alle Sätze ----------
+let aufgeklappt = 0;   // in der Liste geöffneter Satz
+
 function liste() {
   ansicht = "list";
   $app.innerHTML = `
@@ -355,11 +460,10 @@ function liste() {
       <span class="count">Alle Sätze</span>
     </header>
     <p class="list-hint">Satz antippen zum Anhören, Überspringen oder Vorziehen.</p>
-    <ol class="list">${IDS.map(zeile).join("")}</ol>`;
+    <ol class="list">${IDS.map(zeile).join("")}</ol>
+    <div class="list-end"><button class="btn" style="width:100%" data-act="backup">Lernstand sichern</button></div>`;
   window.scrollTo(0, 0);
 }
-
-let aufgeklappt = 0;   // in der Liste geöffneter Satz
 
 function zeile(id) {
   const s = SAETZE[id - 1], l = stufe(id), vor = l < 0 && S.prio.includes(id);
@@ -374,7 +478,7 @@ function zeile(id) {
     </div>`;
   }
   return `<li data-id="${id}">
-    <button class="row" data-act="toggle" data-id="${id}" aria-expanded="${aufgeklappt === id}">
+    <button class="row-btn" data-act="toggle" data-id="${id}" aria-expanded="${aufgeklappt === id}">
       <i class="dot ${punkt(id)}${vor ? " next" : ""}"></i>
       <span><span class="lk" lang="ko">${esc(s.ko)}</span><span class="ld">${esc(s.de)}</span></span>
     </button>${chips}</li>`;
@@ -405,6 +509,61 @@ function listenAktion(art, id) {
   zeileNeu(id);
 }
 
+// ---------- Lernstand sichern ----------
+function sichernSeite() {
+  ansicht = "backup";
+  $app.innerHTML = `
+    <header class="bar">
+      <button class="icon" data-act="home" aria-label="Zurück">${ICON.close}</button>
+      <span class="count">Lernstand sichern</span>
+    </header>
+    <section class="page enter">
+      <h2>Sicherung erstellen</h2>
+      <p class="text">Dein Lernstand ist nur auf diesem Handy gespeichert. Wird die App gelöscht, ist er weg.</p>
+      <p class="text muted">Tippe auf den Knopf und speichere den Text zum Beispiel in der Notizen-App oder schick ihn dir selbst.</p>
+      <button class="btn main" data-act="export">Sicherung erstellen</button>
+      <p class="small">Letzte Sicherung: ${S.backup ? datum(S.backup) : "noch nie"}</p>
+      <div class="sep"></div>
+      <h2>Sicherung einfügen</h2>
+      <p class="text muted">Neues Handy oder App neu installiert? Kopiere den gespeicherten Text und füge ihn hier ein.</p>
+      <button class="btn" data-act="import">Sicherung einfügen</button>
+    </section>`;
+  window.scrollTo(0, 0);
+}
+
+async function exportieren() {
+  const kopie = Object.assign({}, S, { backup: heute() });
+  const text = `100 문장 – Sicherung vom ${datum(heute())}\n100S1:${btoa(JSON.stringify(kopie))}`;
+  const fertig = meldung => { S.backup = heute(); speichern(); sichernSeite(); if (meldung) toast(meldung); };
+  try {
+    if (navigator.share) { await navigator.share({ text }); fertig("Gesichert ✓"); return; }
+  } catch (e) {
+    if (e.name === "AbortError") return;   // abgebrochen
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    fertig("Kopiert ✓ – jetzt z. B. in Notizen einfügen.");
+  } catch (e) {
+    window.prompt("Diesen Text kopieren und gut aufbewahren:", text);
+    fertig("");
+  }
+}
+
+function importieren() {
+  const eingabe = window.prompt("Gespeicherte Sicherung hier einfügen:");
+  if (!eingabe) return;
+  const m = eingabe.match(/100S1:([A-Za-z0-9+/=]+)/);
+  let d = null;
+  try { d = m && JSON.parse(atob(m[1])); } catch (e) {}
+  if (!d || typeof d.cards !== "object") { alert("Das ist leider keine gültige Sicherung."); return; }
+  const n = Object.keys(d.cards).length;
+  if (!confirm(`Sicherung mit ${n} begonnenen Sätzen übernehmen?\nDer jetzige Lernstand wird dabei ersetzt.`)) return;
+  S = Object.assign(LEER(), d);
+  speichern();
+  startseite();
+  toast("Lernstand wiederhergestellt ✓");
+}
+
 // ---------- Bedienung ----------
 $app.addEventListener("click", e => {
   const el = e.target.closest("[data-act]");
@@ -414,6 +573,9 @@ $app.addEventListener("click", e => {
     case "more":   S.extra += 5; speichern(); start(); break;
     case "home":   zurStart(); break;
     case "list":   aufgeklappt = 0; liste(); break;
+    case "backup": sichernSeite(); break;
+    case "export": exportieren(); break;
+    case "import": importieren(); break;
     case "toggle": aufklappen(+el.dataset.id); break;
     case "known":
     case "relearn":
@@ -428,11 +590,15 @@ $app.addEventListener("click", e => {
   }
 });
 
-// Tastatur (am Computer): Leertaste = aufdecken/weiter, ← = nochmal, → = gewusst, Esc = beenden
+// Tastatur (am Computer): Leertaste = aufdecken/weiter, ← = nochmal, → = gewusst, Esc = zurück
 document.addEventListener("keydown", e => {
   if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest("button")) return;
   const k = e.key;
-  if (!cur) { if (k === "Enter" && $app.querySelector('[data-act="start"]')) start(); return; }
+  if (!cur) {
+    if (k === "Escape" && ansicht !== "home") zurStart();
+    else if (k === "Enter" && $app.querySelector('[data-act="start"]')) start();
+    return;
+  }
   if (k === "Escape") return zurStart();
   if (cur.mode === "intro") { if (k === " " || k === "Enter" || k === "ArrowRight") { e.preventDefault(); antwort("next"); } return; }
   if (!aufgedeckt) { if (k === " " || k === "Enter") { e.preventDefault(); aufdecken(); } return; }
