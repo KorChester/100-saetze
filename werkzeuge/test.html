@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>30 문장 – Tests</title>
+<!--
+  Spielt die App in einem unsichtbaren Rahmen durch: mit gestellter Uhr, falschem Ton und falschem Mikrofon.
+  Am einfachsten über `node werkzeuge/test.js` (startet Chrome ohne Fenster). Geht aber auch direkt im Browser:
+  python3 -m http.server 8765 → http://localhost:8765/werkzeuge/test.html
+-->
+<style>
+  body { margin: 16px; font: 14px/1.5 -apple-system, system-ui, sans-serif; color: #1D1C1A; background: #F6F4EF; }
+  h1 { font-size: 18px; margin: 0 0 8px; }
+  .ok { color: #2F7A65; }
+  .nein { color: #B4533C; font-weight: 600; }
+  li small { color: #6B6860; }
+  #rahmen iframe { width: 390px; height: 844px; border: 1px solid #DEDAD1; margin: 8px 8px 0 0; }
+  #ergebnis { display: none; }
+</style>
+</head>
+<body>
+<h1>30 문장 – Tests</h1>
+<p id="stand">läuft …</p>
+<ol id="liste"></ol>
+<div id="rahmen"></div>
+<pre id="ergebnis"></pre>
+<script src="test-app.js"></script>
+</body>
+</html>

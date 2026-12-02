@@ -8,20 +8,21 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="100 문장">
+<meta name="apple-mobile-web-app-title" content="30 문장">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>100 문장</title>
+<title>30 문장</title>
 <style>
   :root {
     --bg: #F6F4EF;
     --fg: #1D1C1A;
-    --muted: #8B887F;
+    --muted: #6B6860;
     --line: #DEDAD1;
     --soft: #EAE7E0;
     --accent: #2F7A65;
     --accent-soft: #B4D5CA;
+    --warn: #B4533C;
     --ko: "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
     --ui: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   }
@@ -34,6 +35,7 @@
       --soft: #232220;
       --accent: #6DBEA3;
       --accent-soft: #2D4E44;
+      --warn: #E39A82;
     }
   }
 
@@ -50,7 +52,8 @@
     touch-action: manipulation;
   }
   button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
-  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  button:disabled { cursor: default; }
+  button:focus-visible, [role="button"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
   #app {
     max-width: 480px;
@@ -59,25 +62,31 @@
     min-height: 100dvh;
     display: flex;
     flex-direction: column;
-    padding: calc(env(safe-area-inset-top) + 16px) 24px calc(env(safe-area-inset-bottom) + 24px);
+    padding: calc(env(safe-area-inset-top) + 12px) 20px calc(env(safe-area-inset-bottom) + 20px);
   }
 
   /* Kopfzeile */
-  .bar { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
-  .icon { width: 44px; height: 44px; margin: 0 -11px; display: grid; place-items: center; color: var(--muted); border-radius: 12px; }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 44px; }
+  .icon { flex: none; width: 44px; height: 44px; margin: 0 -11px; display: grid; place-items: center; color: var(--muted); border-radius: 12px; }
+  .icon:disabled { opacity: .3; }
+  .platz { flex: none; width: 22px; }
   .count { color: var(--muted); font-size: 15px; font-variant-numeric: tabular-nums; }
   .streak { color: var(--muted); font-size: 13px; }
-  .pill { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px 0 10px; margin-right: -10px; border-radius: 99px; color: var(--muted); font-size: 13px; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 12px 0 10px; margin-right: -10px; border-radius: 99px; color: var(--muted); font-size: 13px; }
   .pill svg { width: 18px; height: 18px; }
+  .lauf { flex: 1; height: 4px; border-radius: 2px; background: var(--soft); overflow: hidden; }
+  .lauf i { display: block; height: 100%; border-radius: 2px; background: var(--accent); transition: width .35s ease; }
+  .blaettern { display: flex; align-items: center; gap: 18px; }
 
-  /* Start */
-  .home { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px 0 28px; }
+  /* Startseite */
+  .home { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 16px 0 24px; }
   h1 { font-family: var(--ko); font-size: 36px; font-weight: 700; letter-spacing: -0.01em; }
-  .sub { margin-top: 8px; color: var(--muted); font-size: 15px; }
-  .grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 10px; width: min(100%, 280px); margin-top: 40px; padding: 4px; }
+  .sub { margin-top: 8px; color: var(--muted); font-size: 15px; line-height: 1.45; }
+  .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; width: min(100%, 232px); margin-top: 36px; padding: 4px; }
   .dot { display: block; aspect-ratio: 1; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--line); }
   .dot.learn { background: var(--accent-soft); box-shadow: none; }
   .dot.known { background: var(--accent); box-shadow: none; }
+  .dot.next { box-shadow: inset 0 0 0 2px var(--accent); }
   .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 16px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
   .legend span { display: inline-flex; align-items: center; gap: 6px; }
   .legend .dot { width: 9px; }
@@ -87,113 +96,192 @@
   .row { display: flex; gap: 10px; }
   .row .btn { flex: 1; }
   .btn {
-    flex: none; height: 56px; border-radius: 16px; background: var(--soft);
+    flex: none; height: 56px; padding: 0 14px; border-radius: 16px; background: var(--soft);
     font-size: 17px; font-weight: 600;
     display: flex; align-items: center; justify-content: center; gap: 10px;
     transition: transform .1s ease;
   }
   .btn:active { transform: scale(.98); }
   .btn.main { background: var(--fg); color: var(--bg); }
+  .btn.klein { height: auto; min-height: 44px; padding: 6px 12px; font-size: 15px; line-height: 1.2; border-radius: 14px; }
   .goal { text-align: center; font-size: 16px; font-weight: 600; }
-  .goal .ok { color: var(--accent); }
+  .ok { color: var(--accent); }
   .cap { text-align: center; font-size: 14px; line-height: 1.45; color: var(--muted); }
+  .cap.gut { color: var(--accent); font-weight: 600; }
+  .cap.nein { color: var(--warn); }
   .goal + .cap { margin-top: -6px; }
-  .links { display: flex; justify-content: center; gap: 28px; }
-  .link { height: 44px; color: var(--muted); font-size: 15px; }
+  .links { display: flex; justify-content: center; gap: 22px; }
+  .link { height: 44px; color: var(--muted); font-size: 15px; white-space: nowrap; }
   .link.nudge { color: var(--accent); }
   .sig { display: flex; align-items: flex-end; justify-content: center; gap: 3px; font-size: 12px; letter-spacing: .02em; color: var(--muted); margin-top: -4px; }
   .katze svg { display: block; width: 20px; height: 20px; }
-  @media (max-height: 700px) {
-    .home { padding: 4px 0 12px; }
-    .sub { display: none; }
-    .grid { margin-top: 20px; width: min(100%, 230px); gap: 8px; }
-  }
 
-  /* Karte */
-  .card { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 24px 0 40px; cursor: pointer; }
-  .card.open { cursor: default; }
-  .tag { font-size: 13px; color: var(--muted); letter-spacing: .03em; }
-  .tag b { color: var(--accent); font-weight: 600; }
-  .de { font-size: 26px; line-height: 1.3; font-weight: 500; margin-top: 10px; letter-spacing: -0.01em; text-wrap: balance; }
-  .play { width: 88px; height: 88px; margin-top: 18px; border-radius: 50%; background: var(--soft); display: grid; place-items: center; }
-  .play svg { width: 36px; height: 36px; }
-  .answer { visibility: hidden; opacity: 0; transform: translateY(6px); transition: opacity .25s, transform .25s, visibility 0s .25s; }
-  .card.open .answer { visibility: visible; opacity: 1; transform: none; transition: opacity .25s, transform .25s; }
-  .rule { display: block; width: 28px; height: 2px; border-radius: 2px; background: var(--line); margin: 28px 0 22px; }
+  /* Lernkarte */
+  .card { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 10px 0 18px; }
+  .schritte { list-style: none; display: flex; justify-content: center; gap: 6px; font-size: 12px; color: var(--muted); letter-spacing: .01em; }
+  .schritte li { display: flex; align-items: center; gap: 6px; }
+  .schritte li + li::before { content: ""; width: 10px; height: 1px; background: var(--line); }
+  .schritte .war { color: var(--fg); }
+  .schritte .jetzt { color: var(--accent); font-weight: 600; }
+  .tag { font-size: 12px; color: var(--muted); letter-spacing: .03em; }
+
+  .bild { position: relative; flex: none; width: 260px; height: 156px; margin-top: 14px; display: grid; place-items: center; }
+  .bild[data-act] { cursor: pointer; }
+  .bild .nochmal { position: absolute; right: -6px; bottom: -4px; color: var(--muted); opacity: .7; }
+  .bild .nochmal svg { width: 16px; height: 16px; }
+  .szene { display: block; width: 100%; height: 100%; overflow: visible; color: var(--fg); }
+  .szene.jubel { animation: hop .7s cubic-bezier(.3, 1.5, .5, 1); }
+  @keyframes hop { 35% { transform: translateY(-12px) scale(1.04); } }
+  .funken { position: absolute; inset: 0; pointer-events: none; }
+  .funken i { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: var(--accent); animation: funke .8s ease-out forwards; }
+  @keyframes funke { from { transform: rotate(var(--r)) translateY(-30px) scale(1); } to { transform: rotate(var(--r)) translateY(-92px) scale(.4); opacity: 0; } }
+
+  .play { width: 96px; height: 96px; border-radius: 50%; background: var(--soft); display: grid; place-items: center; }
+  .play svg { width: 38px; height: 38px; }
+  .play.gross { width: 128px; height: 128px; }
+  .play.gross svg { width: 48px; height: 48px; }
+
   .ko {
-    display: block; text-align: left; font-family: var(--ko); font-size: 30px; line-height: 1.35;
-    font-weight: 600; word-break: keep-all;
+    display: block; margin-top: 12px; font-family: var(--ko); font-size: 30px; line-height: 1.35;
+    font-weight: 600; word-break: keep-all; text-align: center;
   }
-  .spk { display: inline-flex; vertical-align: -3px; margin-left: 6px; color: var(--muted); }
-  .trans { margin-top: 8px; font-size: 19px; line-height: 1.4; }
-  .note { margin-top: 14px; font-size: 15px; line-height: 1.5; color: var(--muted); }
+  .ko .wo { white-space: nowrap; }
+  .ko .sy { display: inline-block; transition: opacity .12s, color .12s, transform .15s; }
+  .ko.spielt .sy { opacity: .28; }
+  .ko.spielt .sy.an { opacity: 1; }
+  .ko.spielt .sy.jetzt { color: var(--accent); transform: translateY(-3px); }
+  .de { margin-top: 6px; font-size: 19px; line-height: 1.4; text-wrap: balance; }
+  .de.gross { margin-top: 16px; font-size: 24px; font-weight: 500; letter-spacing: -0.01em; }
+  .wfw { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 14px; }
+  .wfw span { display: flex; flex-direction: column; align-items: center; padding: 5px 10px 6px; border-radius: 10px; background: var(--soft); }
+  .wfw b { font-family: var(--ko); font-size: 16px; font-weight: 600; }
+  .wfw small { margin-top: 1px; font-size: 11px; color: var(--muted); }
+  .wl { margin-top: 8px; font-size: 13px; color: var(--muted); }
+  .note { max-width: 330px; margin-top: 8px; font-size: 13px; line-height: 1.45; color: var(--muted); text-wrap: balance; }
+  .tipp { min-height: 30px; margin-top: 12px; font-family: var(--ko); font-size: 22px; font-weight: 600; color: var(--muted); }
+  .loesung { display: flex; flex-direction: column; align-items: center; }
+
+  .tools { display: flex; justify-content: center; gap: 6px; margin-top: 16px; }
+  .tool { width: 92px; padding: 4px 0; display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); }
+  .tool .ti { width: 46px; height: 46px; border-radius: 50%; background: var(--soft); color: var(--fg); display: grid; place-items: center; transition: background .2s, color .2s; }
+  .tool .ti svg { width: 22px; height: 22px; }
+  .tool.rec .ti { background: var(--warn); color: var(--bg); animation: puls 1.2s ease-in-out infinite; }
+  .tool.rec { color: var(--warn); }
+  .tool.aktiv .ti { background: var(--accent); color: var(--bg); }
+  .tool.aktiv { color: var(--accent); }
+  @keyframes puls { 50% { transform: scale(1.08); } }
+
+  /* Verstehen: Auswahl */
+  .opts { width: 100%; display: flex; flex-direction: column; gap: 8px; margin-top: 18px; }
+  .opt { min-height: 52px; padding: 10px 16px; border-radius: 14px; background: var(--soft); font-size: 16px; font-weight: 500; line-height: 1.3; transition: opacity .2s; }
+  .opt.richtig { background: var(--accent); color: var(--bg); }
+  .opt.falsch { background: none; box-shadow: inset 0 0 0 1.5px var(--warn); color: var(--warn); text-decoration: line-through; }
+  .opts.fertig .opt:not(.richtig):not(.falsch) { opacity: .35; }
+
+  /* Bauen: Bausteine */
+  .ziel { width: 100%; min-height: 58px; margin-top: 16px; padding: 6px 4px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 8px; border-bottom: 2px dashed var(--line); }
+  .ziel .hinweis { font-size: 14px; color: var(--muted); }
+  .ziel .bs { padding: 6px 2px; background: none; animation: rein .22s ease-out; }
+  .pool { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px; }
+  .bs { padding: 10px 15px; border-radius: 12px; background: var(--soft); font-family: var(--ko); font-size: 21px; font-weight: 600; line-height: 1.2; }
+  .bs.weg { color: transparent; background: none; box-shadow: inset 0 0 0 1.5px var(--line); }
+  .bs.wackel { animation: wackel .35s; box-shadow: inset 0 0 0 1.5px var(--warn); }
+  @keyframes wackel { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+  @keyframes rein { from { opacity: 0; transform: translateY(14px) scale(.9); } }
 
   /* Liste */
-  .bar.sticky { position: sticky; top: 0; z-index: 1; background: var(--bg); margin: 0 -24px; padding: 0 24px; }
+  .bar.sticky { position: sticky; top: 0; z-index: 1; background: var(--bg); margin: 0 -20px; padding: 0 20px; }
   .list-hint { color: var(--muted); font-size: 13px; padding: 4px 0 6px; }
   .list { list-style: none; }
   .list li { border-bottom: 1px solid var(--line); }
-  .list .row-btn {
-    width: 100%; display: grid; grid-template-columns: 10px 1fr; gap: 16px; align-items: start;
-    text-align: left; padding: 14px 0;
-  }
-  .list .dot { width: 10px; margin-top: 8px; }
-  .dot.next { box-shadow: inset 0 0 0 2px var(--accent); }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 0 14px 26px; animation: enter .18s ease-out; }
-  .chip {
-    height: 36px; padding: 0 14px; border-radius: 99px; background: var(--soft);
-    font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px;
-  }
-  .chip svg { width: 18px; height: 18px; }
-  .chip.on { background: var(--accent); color: var(--bg); }
-  .lk { display: block; font-family: var(--ko); font-size: 19px; font-weight: 600; line-height: 1.35; word-break: keep-all; }
-  .ld { display: block; font-size: 15px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
-  .list-end { padding: 28px 0 4px; }
+  .row-btn { width: 100%; display: grid; grid-template-columns: 58px 1fr 10px; gap: 14px; align-items: center; text-align: left; padding: 12px 0; }
+  .row-btn .szene { width: 58px; height: 35px; }
+  .szene.mini { stroke-width: 4.5; }
+  .lk { display: block; font-family: var(--ko); font-size: 18px; font-weight: 600; line-height: 1.35; word-break: keep-all; }
+  .ld { display: block; font-size: 14px; color: var(--muted); margin-top: 1px; line-height: 1.4; }
+  .row-btn .dot { width: 10px; }
 
-  /* Sichern */
-  .page { flex: 1; display: flex; flex-direction: column; gap: 14px; padding-top: 24px; }
+  /* Textseiten */
+  .page { flex: 1; display: flex; flex-direction: column; gap: 14px; padding: 20px 0; }
   .page h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+  .page .bild { align-self: center; margin: 0; }
   .text { font-size: 16px; line-height: 1.5; }
   .text.muted { color: var(--muted); }
   .small { font-size: 13px; color: var(--muted); text-align: center; }
   .sep { height: 1px; background: var(--line); margin: 16px 0; }
+  .stufen { list-style: none; counter-reset: s; display: flex; flex-direction: column; gap: 12px; }
+  .stufen li { counter-increment: s; display: grid; grid-template-columns: 28px 1fr; gap: 12px; align-items: start; font-size: 15px; line-height: 1.4; }
+  .stufen li::before { content: counter(s); width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--bg); font-size: 14px; font-weight: 700; display: grid; place-items: center; }
+  .stufen b { display: block; font-weight: 600; color: var(--fg); }
+  .stufen span { color: var(--muted); }
+  .fertig h2 { margin-top: 18px; font-size: 26px; }
 
   .toast {
-    position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 96px); transform: translateX(-50%);
-    max-width: calc(100% - 48px); padding: 10px 16px; border-radius: 12px;
+    position: fixed; left: 0; right: 0; margin: 0 auto; top: calc(env(safe-area-inset-top) + 60px); z-index: 2;
+    width: max-content; max-width: calc(100% - 48px); padding: 10px 16px; border-radius: 12px; pointer-events: none;
     background: var(--fg); color: var(--bg); font-size: 14px; text-align: center; animation: enter .2s ease-out;
   }
+  /* sichtbare Rückmeldung beim Antippen (iPhone zeigt :active nur mit touchstart-Lauscher) */
+  .opt:active, .bs:active, .row-btn:active, .link:active, .icon:active, .pill:active, .tool:active .ti { opacity: .6; }
 
   .enter { animation: enter .22s ease-out; }
   @keyframes enter { from { opacity: 0; transform: translateY(8px); } }
+
+  @media (max-height: 700px) {
+    .home { padding: 4px 0 12px; }
+    .home h1 + .sub { display: none; }
+    .grid { margin-top: 20px; width: min(100%, 200px); gap: 10px; }
+    .bild { width: 220px; height: 132px; margin-top: 8px; }
+    .ko { font-size: 26px; margin-top: 8px; }
+    .de { font-size: 17px; }
+    .de.gross { font-size: 21px; margin-top: 10px; }
+    .wfw { margin-top: 10px; }
+    .tools { margin-top: 10px; }
+    .card { padding: 6px 0 12px; }
+    .play.gross { width: 112px; height: 112px; }
+    .page { gap: 10px; padding: 8px 0 14px; }
+    .page .text { font-size: 15px; }
+    .stufen { gap: 8px; }
+  }
+  @media (max-width: 340px) {
+    .links { gap: 16px; }
+    .link { font-size: 14px; }
+  }
+  @media (min-height: 800px) {
+    .bild { width: 300px; height: 180px; }
+  }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
+    .funken { display: none; }
   }
 </style>
 </head>
 <body>
 <main id="app"></main>
 <script src="saetze.js"></script>
+<script src="bilder.js"></script>
 <script>
 "use strict";
 
 // ---------- Einstellungen ----------
-const NEU_PRO_TAG = 5;                       // neue Sätze pro Tag
-const ABSTAENDE  = [0, 1, 3, 7, 14, 30, 60]; // Tage bis zur nächsten Wiederholung je Stufe
+const NEU_PRO_TAG = 1;                       // Tagesziel: ein neuer Satz pro Tag (30 Sätze in 30 Tagen)
+const ABSTAENDE  = [0, 1, 2, 4, 7, 14, 30];  // Tage bis zur nächsten Wiederholung je Stufe
 const SITZT_AB   = 3;                        // ab dieser Stufe gilt ein Satz als gelernt
-const KANN_SCHON = 5;                        // „Kann ich schon“ → diese Stufe (nächste Kontrolle in 30 Tagen)
-const LUECKE     = 3;                        // falsch/neu → kommt nach so vielen Karten nochmal
+const KANN_SCHON = 5;                        // „Kann ich schon“ → diese Stufe (nächste Kontrolle in 14 Tagen)
+const LUECKE     = 2;                        // nächster Schritt eines Satzes kommt nach so vielen Karten
 const HOEREN     = 0.35;                     // Anteil gelernter Sätze, die als Hör-Karte kommen
 const SICHERN_NACH = 14;                     // nach so vielen Tagen ohne Sicherung wird „Sichern“ grün
-const KEY        = "100-saetze-v1";
+const KEY        = "30-saetze-v1";
+const ANZAHL     = SAETZE.length;
 
 // ---------- Speicher ----------
+// cards[id] = { l: Stufe 0–6, d: fällig am Tag, s: 1 = verstanden, Bauen ist dran }
 const heute = () => {
   const d = new Date();
   return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000);
 };
 const datum = tag => new Date(tag * 86400000).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-const LEER = () => ({ cards: {}, day: 0, introToday: 0, extra: 0, sound: true, prio: [], streak: 0, lastGoal: 0, backup: 0 });
+const LEER = () => ({ cards: {}, day: 0, introToday: 0, extra: 0, sound: true, prio: [], streak: 0, lastGoal: 0, backup: 0, hilfe: false });
 
 function laden() {
   try {
@@ -206,11 +294,19 @@ let S = laden();
 function speichern() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 function neuerTag() {
   const t = heute();
-  if (S.day !== t) { S.day = t; S.introToday = 0; S.extra = 0; speichern(); }
+  if (S.day === t) return;
+  // Tage ohne Aufgabe (alle Sätze eingeführt, nichts fällig) unterbrechen die Serie nicht
+  if (S.lastGoal && S.lastGoal < t - 1 && IDS.every(id => S.cards[id] && S.cards[id].d >= t)) {
+    S.streak += t - 1 - S.lastGoal;
+    S.lastGoal = t - 1;
+  }
+  S.day = t; S.introToday = 0; S.extra = 0;
+  speichern();
 }
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
 const IDS = SAETZE.map((_, i) => i + 1);
+const teile = id => SAETZE[id - 1].w.map(w => w[0]);
 const stufe = id => (S.cards[id] ? S.cards[id].l : -1);
 const punkt = id => { const l = stufe(id); return l >= SITZT_AB ? "known" : l >= 0 ? "learn" : ""; };
 const faellig = () => { const t = heute(); return IDS.filter(id => S.cards[id] && S.cards[id].d <= t); };
@@ -230,208 +326,649 @@ function serie() {
   const t = heute();
   return S.lastGoal === t || S.lastGoal === t - 1 ? S.streak : 0;
 }
-function zielErreicht() {
-  const t = heute();
-  if (S.lastGoal === t) return;
+function zielErreicht(t = heute()) {
+  if (S.lastGoal >= t) return;
   S.streak = S.lastGoal === t - 1 ? S.streak + 1 : 1;
   S.lastGoal = t;
   speichern();
 }
+// Während der Runde: alles Fällige erledigt und der neue Satz gebaut? Dann zählt der Tag schon jetzt –
+// die Übung zum Schluss ist freiwillig. Gilt für den Tag, an dem die Runde begann (auch nach Mitternacht).
+function zielPruefen() {
+  if (R && neue().length === 0 && IDS.every(id => !S.cards[id] || (S.cards[id].l > 0 && S.cards[id].d > R.tag))) zielErreicht(R.tag);
+}
 
-// ---------- Vorlesen ----------
-// Aufnahmen in audio/001.mp3 … audio/100.mp3 (erzeugt mit werkzeuge/audio.py).
-// Nur falls eine Datei fehlt, springt die Stimme des Handys ein.
+// ---------- Ton: Aufnahmen, Mitleuchten, selbst sprechen ----------
+// audio/001.mp3 (normal), audio/langsam/001.mp3, audio/zeiten.json (Start jeder Silbe in ms).
+// Erzeugt mit werkzeuge/audio.py. Fehlt eine Datei, springt die Stimme des Handys ein.
+const nnn = id => String(id).padStart(3, "0");
+let ZEITEN = {};
+fetch("audio/zeiten.json").then(r => r.json()).then(z => { ZEITEN = z; }).catch(() => {});
+
 const player = new Audio();
 player.preload = "auto";
+let laufend = null;      // { id, art } – was gerade spielt
+let endeAktuell = null;  // beendet die laufende Wiedergabe (für Ketten wie „Original → Du“)
+let eigen = null;        // eigene Aufnahme beim Vergleichen
+let raf = 0;
+let stummNr = 0;         // zählt jedes stumm() – eine Aufnahme, deren Mikrofon noch aufgeht, merkt so, dass etwas anderes dran ist
 
-function sprechen(id) {
-  stummschalten();
-  player.src = `audio/${String(id).padStart(3, "0")}.mp3`;
-  player.play().catch(e => { if (e.name !== "AbortError") handyStimme(SAETZE[id - 1].ko); });
+function sprechen(id, art = "n") {
+  stumm();
+  laufend = { id, art };
+  player.src = `audio/${art === "l" ? "langsam/" : ""}${nnn(id)}.mp3`;
+  // Das Versprechen liefert true, wenn die Aufnahme ganz bis zum Ende lief (nicht unterbrochen, kein Fehler)
+  return new Promise(res => {
+    let fertig = false;
+    const ende = ganz => {
+      if (fertig) return;
+      fertig = true;
+      if (endeAktuell === ende) { endeAktuell = null; player.onended = player.onerror = player.onpause = null; leuchtenAus(); }
+      res(ganz === true);
+    };
+    const fehler = () => { if (!fertig) handyStimme(SAETZE[id - 1].ko, art); ende(false); };   // nur einmal die Handy-Stimme
+    endeAktuell = ende;
+    player.onended = () => ende(true);
+    player.onerror = fehler;
+    // iPhone hat unterbrochen (Sperre, Anruf, App-Wechsel). Das Pause-Ereignis eines früheren pause() kommt erst
+    // nach play() an – dann ist paused schon wieder false und es wird ignoriert.
+    player.onpause = () => { if (player.paused && !player.ended) ende(false); };
+    player.play().then(leuchten).catch(e => { if (e.name === "AbortError") ende(false); else fehler(); });
+  });
 }
 
-function stummschalten() {
+function stumm() {
+  stummNr++;
+  clearTimeout(tonUhr);              // geplanten Ton der Geschichte verwerfen (z. B. wenn selbst „Anhören“ getippt)
+  if (rec && rec.mr && rec.mr.state === "recording") { rec.abbruch = true; rec.mr.stop(); }   // Weitertippen beendet auch eine Aufnahme
+  if (endeAktuell) { const f = endeAktuell; endeAktuell = null; f(false); player.onended = player.onerror = player.onpause = null; }
   player.pause();
+  if (eigen) { eigen.pause(); eigen = null; }
   if ("speechSynthesis" in window) speechSynthesis.cancel();
+  leuchtenAus();
 }
 
-function handyStimme(text) {
+function handyStimme(text, art) {
   if (!("speechSynthesis" in window)) return;
   const u = new SpeechSynthesisUtterance(text);
   u.lang = "ko-KR";
-  u.rate = 0.85;
+  u.rate = art === "l" ? 0.6 : 0.85;
   speechSynthesis.speak(u);
+}
+
+// Silben leuchten im Takt der Aufnahme mit
+function leuchten() {
+  cancelAnimationFrame(raf);
+  if (!laufend) return;
+  const { id, art } = laufend;
+  const schritt = () => {
+    const el = $app.querySelector(`.ko[data-id="${id}"]`);
+    if (!el || player.paused) return;
+    const sy = el.querySelectorAll(".sy");
+    let z = (ZEITEN[id] || {})[art];
+    if (!z || z.length !== sy.length) {
+      const d = (player.duration || 2) * 1000 * 0.7;
+      z = Array.from(sy, (_, i) => 100 + i * d / sy.length);
+    }
+    const t = player.currentTime * 1000 + 40;
+    let n = 0;
+    while (n < z.length && z[n] <= t) n++;
+    el.classList.add("spielt");
+    sy.forEach((s, i) => { s.classList.toggle("an", i < n); s.classList.toggle("jetzt", i === n - 1); });
+    raf = requestAnimationFrame(schritt);
+  };
+  schritt();
+}
+function leuchtenAus() {
+  cancelAnimationFrame(raf);
+  document.querySelectorAll(".ko.spielt").forEach(el => {
+    el.classList.remove("spielt");
+    el.querySelectorAll(".sy").forEach(s => s.classList.remove("an", "jetzt"));
+  });
+}
+
+// Selbst sprechen: aufnehmen, dann Original und eigene Aufnahme nacheinander abspielen
+let rec = null, recWartet = false;
+function audioSitzung(typ) { try { if (navigator.audioSession) navigator.audioSession.type = typ; } catch (e) {} }
+
+async function aufnahme(id) {
+  if (rec) { if (rec.mr.state === "recording") rec.mr.stop(); return; }
+  if (recWartet) return;                                   // Doppeltipp: das Mikrofon geht gerade erst auf
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+    toast("Aufnehmen klappt auf diesem Gerät leider nicht.");
+    return;
+  }
+  stumm();
+  const nr = stummNr;
+  const knopf = $app.querySelector('.tool[data-act="rec"]');
+  audioSitzung("play-and-record");
+  let stream;
+  recWartet = true;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch (e) { audioSitzung("playback"); toast("Bitte das Mikrofon erlauben – dann klappt’s."); return; }
+  finally { recWartet = false; }
+  if (!knopf || !knopf.isConnected || nr !== stummNr) {    // inzwischen weitergetippt oder z. B. „Anhören“ angetippt
+    stream.getTracks().forEach(t => t.stop());
+    audioSitzung("playback");
+    return;
+  }
+
+  const mr = new MediaRecorder(stream), stuecke = [];
+  const r = rec = { mr, abbruch: false, uhr: setTimeout(() => mr.state === "recording" && mr.stop(), 8000) };
+  mr.ondataavailable = e => { if (e.data && e.data.size) stuecke.push(e.data); };
+  mr.onstop = async () => {
+    clearTimeout(r.uhr);
+    if (rec === r) rec = null;
+    stream.getTracks().forEach(t => t.stop());
+    audioSitzung("playback");
+    const blob = new Blob(stuecke, { type: mr.mimeType || "audio/mp4" });
+    const da = () => knopf.isConnected && !rec;            // Karte noch da, keine neue Aufnahme
+    const zurueck = () => { if (da()) recAnzeige(knopf, ""); };
+    if (r.abbruch || !da() || document.hidden || blob.size < 400) return zurueck();
+    recAnzeige(knopf, "original");
+    if (!(await sprechen(id)) || !da()) return zurueck();  // unterbrochen → nicht noch „Du“ hinterher
+    recAnzeige(knopf, "du");
+    await eigeneAbspielen(blob);
+    zurueck();
+  };
+  mr.start();
+  recAnzeige(knopf, "auf");
+}
+
+function eigeneAbspielen(blob) {
+  return new Promise(res => {
+    const url = URL.createObjectURL(blob), a = new Audio(url);
+    eigen = a;
+    const fertig = () => { URL.revokeObjectURL(url); if (eigen === a) eigen = null; res(); };
+    a.onended = a.onerror = a.onpause = fertig;
+    a.play().catch(fertig);
+  });
+}
+
+function recAnzeige(knopf, zustand) {
+  if (!knopf) return;
+  knopf.classList.toggle("rec", zustand === "auf");
+  knopf.classList.toggle("aktiv", zustand === "original" || zustand === "du");
+  knopf.querySelector(".tl").textContent =
+    { auf: "Stopp", original: "Original …", du: "Du …" }[zustand] || "Selbst sprechen";
 }
 
 // ---------- Darstellung ----------
 const $app = document.getElementById("app");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const svg24 = (inhalt, extra = "") => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra}>${inhalt}</svg>`;
 const ICON = {
-  close: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
-  sound: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
-  mute:  '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>',
+  close: svg24('<path d="M6 6l12 12M18 6L6 18"/>'),
+  back:  svg24('<path d="M14.5 5.5L8 12l6.5 6.5"/>'),
+  vor:   svg24('<path d="M9.5 5.5L16 12l-6.5 6.5"/>'),
+  sound: svg24('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>'),
+  mute:  svg24('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>'),
+  replay: svg24('<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v3.8h3.8"/>'),
+  mic:   svg24('<rect x="9" y="3" width="6" height="11.5" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>'),
+  langsam: svg24('<path d="M2.5 18.5h13"/><path d="M15.5 18.5c3 0 5-1.8 5-4.5V11"/><path d="M20.5 11l-1.2-3.2M20.5 11l1.8-2.8"/><circle cx="9.5" cy="13" r="5.5"/><path d="M9.5 13a1.8 1.8 0 1 1 1.8-1.8"/>'),
   katze: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 11.5 L11.2 5.5 L14.2 8.3 Q16 7.8 17.8 8.3 L20.8 5.5 L21 11.5 Q22.2 14 20 16 Q24 19 23.5 24.5 Q23 27.5 16 27.5 Q9 27.5 8.5 24.5 Q8 19 12 16 Q9.8 14 11 11.5 Z"/><path d="M23.2 25.5 Q27.5 25.5 27.5 21.5 Q27.5 18.5 25 18.5"/></svg>',
 };
 
 let Q = null;          // Warteschlange der heutigen Runde
-let cur = null;        // aktuelle Karte {id, mode: "intro" | "recall" | "listen"}
+let cur = null;        // aktuelle Karte {id, mode, uebung?}
+let R = null;          // Zähler der Runde
 let aufgedeckt = false;
+let bau = null;        // Zustand beim Satz bauen
+let tippN = 0;         // wie viele Bausteine beim Sagen schon verraten sind
+let aktiv = 0;         // Satz, der gerade zu sehen ist
 let sperreBis = 0;     // schützt vor versehentlichem Doppeltippen
-let ansicht = "home";  // home | card | list | backup
+let ansicht = "home";
+let listenScroll = 0;
+let neueVersion = false; // neue App-Version aktiv → beim nächsten Gang zur Startseite neu laden (nie mitten in einer Runde)
+
+const sperre = () => { sperreBis = Date.now() + 300; };
 
 function toast(text) {
   const el = document.createElement("div");
   el.className = "toast";
+  el.setAttribute("role", "status");
   el.textContent = text;
   document.body.appendChild(el);
   setTimeout(() => el.remove(), 2800);
 }
 
+// Bild zum Satz (aus bilder.js): eine kleine Szene, die als Geschichte abläuft.
+// bilder.js darf fehlen oder beim Laden abbrechen – dann gibt es eben keine Bilder.
+// (typeof hilft dabei nicht: nach einem Abbruch wirft schon der Zugriff, try/catch fängt das.)
+const ausBilder = f => { try { return f(); } catch (e) { return undefined; } };
+const BILD = ausBilder(() => BILDER) || {};
+const ABLAUF = ausBilder(() => STORY) || {};
+const BILD_CSS = ausBilder(() => BILDER_CSS) || "";
+function bild(id, mini) {
+  const inhalt = BILD[id] || "";
+  return `<svg class="szene${mini ? " mini" : ""}" viewBox="0 0 200 120" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inhalt}</svg>`;
+}
+// Bühne auf der Karte – antippen spielt die Geschichte noch einmal ab
+const buehne = id => `<div class="bild" data-act="szene" data-id="${id}" role="button" tabindex="0" aria-label="Szene nochmal abspielen">${bild(id)}<span class="nochmal">${ICON.replay}</span></div>`;
+if (BILD_CSS) document.head.insertAdjacentHTML("beforeend", `<style>${BILD_CSS}</style>`);
+
+// Geschichte abspielen: Situation → Nina spricht (genau dann läuft der Satz) → Reaktion → Ruhe
+let tonUhr = 0, lebtUhr = 0;
+function geschichte(id, mitTon) {
+  clearTimeout(tonUhr);
+  clearTimeout(lebtUhr);
+  const svg = $app.querySelector(".bild .szene");
+  if (!svg) { if (mitTon) sprechen(id); return; }
+  const st = ABLAUF[id] || { spricht: 0, dauer: 0 };
+  const ruhig = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  svg.classList.remove("story", "lebt", "jubel");
+  void svg.getBoundingClientRect();
+  if (ruhig) { svg.classList.add("lebt"); if (mitTon) sprechen(id); return; }
+  svg.classList.add("story");
+  if (mitTon) tonUhr = setTimeout(() => { if (svg.isConnected) sprechen(id); }, st.spricht);
+  lebtUhr = setTimeout(() => svg.classList.add("lebt"), st.dauer);
+}
+
+// Darf die Szene beim Antippen auch den Satz vorsprechen? (nicht, solange er noch erraten wird)
+function szeneMitTon() {
+  if (!cur || ansicht !== "card") return true;
+  if ((cur.mode === "sagen" || cur.mode === "hoeren") && !aufgedeckt) return false;
+  if (cur.mode === "bauen" && bau && bau.gelegt < teile(cur.id).length) return false;
+  return true;
+}
+
+// iPhone: Ton einmal bei der ersten Berührung freischalten, damit er später auch zeitversetzt spielen darf
+document.addEventListener("click", () => {
+  try {
+    player.muted = true;
+    player.src = "audio/001.mp3";
+    const p = player.play();
+    const auf = () => { player.muted = false; };
+    if (p) p.then(() => { if (!laufend) player.pause(); auf(); }, auf); else auf();
+  } catch (e) { player.muted = false; }
+}, { capture: true, once: true });
+
+// Freude bei richtiger Antwort: Bild hüpft, kleine Funken
+function jubeln() {
+  const b = $app.querySelector(".bild");
+  const svg = b && b.querySelector(".szene");
+  if (!svg) return;
+  svg.classList.remove("jubel");
+  void svg.getBoundingClientRect();
+  svg.classList.add("jubel");
+  const f = document.createElement("span");
+  f.className = "funken";
+  f.innerHTML = Array.from({ length: 8 }, (_, i) => `<i style="--r:${i * 45 + 22}deg"></i>`).join("");
+  b.appendChild(f);
+  setTimeout(() => f.remove(), 900);
+}
+
+// Koreanischer Satz – antippen spielt ihn ab, Silben leuchten mit
+function koHtml(id, extra = "") {
+  const woerter = SAETZE[id - 1].ko.split(" ").map(w =>
+    `<span class="wo">${[...w].map(ch => /[가-힣]/.test(ch) ? `<span class="sy">${ch}</span>` : esc(ch)).join("")}</span>`
+  ).join(" ");
+  return `<button class="ko${extra}" lang="ko" data-act="play" data-id="${id}" aria-label="${esc(SAETZE[id - 1].ko)}">${woerter}</button>`;
+}
+
+function wortFuerWort(id) {
+  const s = SAETZE[id - 1];
+  return `<div class="wfw">${s.w.map(([k, d]) => `<span><b lang="ko">${esc(k)}</b><small>${esc(d)}</small></span>`).join("")}</div>`
+    + (s.wl ? `<p class="wl">Wörtlich: „${esc(s.wl)}“</p>` : "");
+}
+const notiz = id => (SAETZE[id - 1].n ? `<p class="note">${esc(SAETZE[id - 1].n)}</p>` : "");
+
+function werkzeuge(id) {
+  return `<div class="tools">
+    <button class="tool" data-act="play" data-id="${id}"><span class="ti">${ICON.sound}</span>Anhören</button>
+    <button class="tool" data-act="slow" data-id="${id}"><span class="ti">${ICON.langsam}</span>Langsam</button>
+    <button class="tool" data-act="rec" data-id="${id}"><span class="ti">${ICON.mic}</span><span class="tl">Selbst sprechen</span></button>
+  </div>`;
+}
+
+// Die vier Schritte, die jeder Satz durchläuft
+function schritte(mode) {
+  const namen = ["Kennenlernen", "Verstehen", "Bauen", mode === "hoeren" ? "Hören" : "Sagen"];
+  const i = { intro: 0, waehlen: 1, bauen: 2, sagen: 3, hoeren: 3 }[mode];
+  return `<ol class="schritte" aria-label="Schritt ${i + 1} von 4">${namen.map((n, k) =>
+    `<li class="${k < i ? "war" : k === i ? "jetzt" : ""}">${n}</li>`).join("")}</ol>`;
+}
+
+const fuss = (text, knoepfe, art = "") => `<p class="cap${art ? " " + art : ""}">${text}</p>${knoepfe ? `<div class="row">${knoepfe}</div>` : ""}`;
+const WEITER = `<button class="btn main" data-act="weiter">Weiter</button>`;
+// Neuer Fußbereich – auf kleinen Bildschirmen dorthin scrollen, damit „Weiter“ sichtbar ist
+const setzeFuss = html => { $app.querySelector(".foot").innerHTML = html; sperre(); window.scrollTo(0, document.documentElement.scrollHeight); };
+
 // ---------- Lernrunde ----------
+function modusFuer(id) {
+  const c = S.cards[id];
+  if (!c) return "intro";
+  if (c.l === 0) return c.s ? "bauen" : c.k ? "intro" : "waehlen";   // k: „Wieder üben“ beginnt mit Kennenlernen
+  return S.sound && c.l >= SITZT_AB && Math.random() < HOEREN ? "hoeren" : "sagen";
+}
+
 function start() {
   neuerTag();
-  // Gelernte Sätze kommen manchmal als Hör-Karte (nur mit Ton)
-  const modus = id => (S.sound && stufe(id) >= SITZT_AB && Math.random() < HOEREN ? "listen" : "recall");
+  const tag = heute();
   const due = mischen(faellig()), fresh = neue(), q = [];
   let di = 0;
-  fresh.forEach((id, i) => {
+  fresh.forEach((id, i) => {   // neue Sätze gleichmäßig zwischen die Wiederholungen streuen
     const bis = Math.round((i + 1) * due.length / (fresh.length + 1));
-    while (di < bis) { const d = due[di++]; q.push({ id: d, mode: modus(d) }); }
+    while (di < bis) { const d = due[di++]; q.push({ id: d, mode: modusFuer(d) }); }
     q.push({ id, mode: "intro" });
   });
-  while (di < due.length) { const d = due[di++]; q.push({ id: d, mode: modus(d) }); }
+  while (di < due.length) { const d = due[di++]; q.push({ id: d, mode: modusFuer(d) }); }
   Q = q;
+  R = { fertig: 0, neu: 0, wdh: 0, tag, schluss: [] };   // schluss: zum Ende der Runde einmal frei sagen
+  cur = null;
   weiter();
 }
 
+function einreihen(k) { Q.splice(Math.min(LUECKE, Q.length), 0, k); }
+
 function weiter() {
+  stumm();
+  if (cur) R.fertig++;
+  if (Q && !Q.length && R.schluss.length) Q = R.schluss.splice(0);   // zum Schluss: Neues und Vergessenes einmal frei sagen
   cur = Q && Q.shift();
-  aufgedeckt = false;
-  if (!cur) { zurStart(); return; }
+  aufgedeckt = false; bau = null; tippN = 0;
+  if (!cur) { rundeEnde(); return; }
   karte();
-  if ((cur.mode === "intro" && S.sound) || cur.mode === "listen") sprechen(cur.id);
 }
-
-function zurStart() {
-  Q = null; cur = null;
-  stummschalten();
-  startseite();
-}
-
-// Anleitungszeile + Knöpfe unten auf der Karte
-function fuss(text, knoepfe) {
-  return `<p class="cap">${text}</p><div class="row">${knoepfe}</div>`;
-}
-const KNOPF = {
-  weiter:    `<button class="btn main" data-act="next">Weiter</button>`,
-  aufdecken: `<button class="btn main" data-act="reveal">Aufdecken</button>`,
-  bewerten:  `<button class="btn" data-act="again">Nochmal</button><button class="btn main" data-act="good">Gewusst</button>`,
-};
 
 function karte() {
   ansicht = "card";
-  const s = SAETZE[cur.id - 1];
-  const intro = cur.mode === "intro", hoeren = cur.mode === "listen";
-  const hinweis = s.n ? `<p class="note">${esc(s.n)}</p>` : "";
+  const id = cur.id, s = SAETZE[id - 1], m = cur.mode;
+  aktiv = id;
+  let mitte = "", unten = "";
 
-  const oben = hoeren
-    ? `<button class="play" data-act="speak" aria-label="Nochmal anhören">${ICON.sound}</button>`
-    : `<p class="de">${esc(s.de)}</p>`;
-  const loesung = hoeren
-    ? `<p class="ko" lang="ko">${esc(s.ko)}</p><p class="trans">${esc(s.de)}</p>`
-    : `<button class="ko" lang="ko" data-act="speak">${esc(s.ko)}<span class="spk">${ICON.sound}</span></button>`;
-  const unten = intro
-    ? fuss("Neuer Satz: anhören und laut nachsprechen.", KNOPF.weiter)
-    : hoeren
-      ? fuss("Hör genau hin: Was bedeutet der Satz?", KNOPF.aufdecken)
-      : fuss("Sag den Satz laut auf Koreanisch.", KNOPF.aufdecken);
+  if (m === "intro") {
+    mitte = `${buehne(id)}${koHtml(id)}<p class="de">${esc(s.de)}</p>${wortFuerWort(id)}${notiz(id)}${werkzeuge(id)}`;
+    unten = fuss("Neuer Satz: anhören und laut nachsprechen.", `<button class="btn main" data-act="next">Weiter</button>`);
+  } else if (m === "waehlen") {
+    mitte = `<div class="bild"><button class="play" data-act="play" data-id="${id}" aria-label="Anhören">${ICON.sound}</button></div>
+      ${koHtml(id)}
+      <div class="opts">${optionen(id).map(o => `<button class="opt" data-act="pick" data-id="${o}">${esc(SAETZE[o - 1].de)}</button>`).join("")}</div>`;
+    unten = fuss("Was bedeutet der Satz? Tippe die richtige Antwort.", "");
+  } else if (m === "bauen") {
+    bau = { chips: bausteine(id), gelegt: 0, fehler: 0, fehlerBei: -1 };
+    const zuViel = bau.chips.length - teile(id).length;
+    mitte = `${buehne(id)}<p class="de">${esc(s.de)}</p>
+      <div class="ziel"><span class="hinweis">Hier entsteht der Satz</span></div>
+      <div class="pool">${bau.chips.map((c, i) => `<button class="bs" lang="ko" data-act="chip" data-i="${i}">${esc(c)}</button>`).join("")}</div>`;
+    unten = fuss(`Bau den Satz: Tippe die Bausteine der Reihe nach – ${["", "einer gehört", "zwei gehören"][zuViel] || `${zuViel} gehören`} nicht dazu.`, `<button class="btn" data-act="hint">Tipp: nächster Baustein</button>`);
+  } else if (m === "sagen") {
+    mitte = `${buehne(id)}<p class="de gross">${esc(s.de)}</p><p class="tipp" lang="ko"></p>`;
+    unten = fuss("Sag den Satz laut auf Koreanisch. Dann aufdecken.", `<button class="btn" data-act="tipp">Tipp</button><button class="btn main" data-act="reveal">Aufdecken</button>`);
+  } else {
+    mitte = `<div class="bild"><button class="play gross" data-act="play" data-id="${id}" aria-label="Nochmal anhören">${ICON.sound}</button></div>`;
+    unten = fuss("Hör genau hin: Was bedeutet der Satz? Dann aufdecken.", `<button class="btn" data-act="slow" data-id="${id}">Langsam</button><button class="btn main" data-act="reveal">Aufdecken</button>`);
+  }
 
+  const anteil = Math.round(100 * R.fertig / (R.fertig + Q.length + R.schluss.length + 1));
   $app.innerHTML = `
     <header class="bar">
       <button class="icon" data-act="home" aria-label="Beenden">${ICON.close}</button>
-      <span class="count">noch ${Q.length + 1}</span>
+      <span class="lauf" aria-hidden="true"><i style="width:${anteil}%"></i></span>
+      <span class="platz"></span>
     </header>
-    <section class="card enter${intro ? " open" : ""}" ${intro ? "" : 'data-act="reveal"'}>
-      <p class="tag">${esc(s.c)}${intro ? " <b>· Neu</b>" : hoeren ? " <b>· Hören</b>" : ""}</p>
-      ${oben}
-      <div class="answer"><span class="rule"></span>${loesung}${hinweis}</div>
-    </section>
+    <section class="card enter">${schritte(m)}${mitte}</section>
     <footer class="foot">${unten}</footer>`;
-  sperreBis = Date.now() + 300;
+  window.scrollTo(0, 0);
+  sperre();
+  if (m === "intro" || m === "bauen" || m === "sagen") geschichte(id, m === "intro" && S.sound);
+  else if (S.sound || m === "hoeren") sprechen(id);
 }
 
-function aufdecken() {
-  if (aufgedeckt || !cur || cur.mode === "intro") return;
-  aufgedeckt = true;
-  const card = $app.querySelector(".card");
-  card.classList.add("open");
-  card.removeAttribute("data-act");
-  const frage = cur.mode === "listen" ? "Richtig verstanden?" : "Wusstest du es?";
-  $app.querySelector(".foot").innerHTML = fuss(frage, KNOPF.bewerten);
-  sperreBis = Date.now() + 300;
-  if (S.sound && cur.mode === "recall") sprechen(cur.id);
-}
-
-function antwort(art) {
-  const id = cur.id, t = heute();
-  if (art === "next") {               // neuer Satz gesehen
-    S.cards[id] = { l: 0, d: t };
-    S.introToday++;
-    S.prio = S.prio.filter(x => x !== id);
-    Q.splice(Math.min(LUECKE, Q.length), 0, { id, mode: "recall" });
-  } else if (art === "again") {       // nicht gewusst → gleich nochmal, Stufe zurück auf 0
-    S.cards[id] = { l: 0, d: t };
-    Q.splice(Math.min(LUECKE, Q.length), 0, { id, mode: "recall" });
-  } else {                            // gewusst → eine Stufe höher, später wiederholen
-    const c = S.cards[id];
-    c.l = Math.min(c.l + 1, ABSTAENDE.length - 1);
-    c.d = t + ABSTAENDE[c.l];
-  }
+// 1 · Kennenlernen
+function kennengelernt() {
+  const id = cur.id, neu = !S.cards[id];   // „Wieder üben“ zählt nicht als neuer Satz des Tages
+  // Nach Mitternacht (Runde vom Vortag) bleibt der Satz für den Tag der Runde offen – sonst sähe die Serie
+  // den Tag als „ohne Aufgabe“ an, obwohl Verstehen und Bauen noch fehlen
+  S.cards[id] = { l: 0, d: Math.min(heute(), R.tag) };
+  if (neu) { S.introToday++; R.neu++; }
+  S.prio = S.prio.filter(x => x !== id);
+  einreihen({ id, mode: "waehlen" });
   speichern();
   weiter();
 }
 
+// Sätze, die einen Baustein mit diesem teilen (z. B. 안녕히 가세요 ↔ 안녕히 계세요)
+const verwandte = id => { const t = teile(id); return IDS.filter(x => x !== id && teile(x).some(p => t.includes(p))); };
+
+// 2 · Verstehen: drei Bedeutungen zur Auswahl – verwandte Sätze zuerst, damit genau hingehört werden muss
+function optionen(id) {
+  const verwandt = mischen(verwandte(id));
+  const bekannt = mischen(IDS.filter(x => x !== id && S.cards[x]));
+  const andere = mischen(IDS.filter(x => x !== id && !S.cards[x]));
+  const wahl = [id];
+  for (const x of [...verwandt, ...bekannt, ...andere]) {
+    if (wahl.length === 3) break;
+    if (!wahl.some(w => SAETZE[w - 1].de === SAETZE[x - 1].de)) wahl.push(x);
+  }
+  return mischen(wahl);
+}
+
+function gewaehlt(el) {
+  if (aufgedeckt) return;
+  aufgedeckt = true;
+  const id = cur.id, richtig = +el.dataset.id === id;
+  const opts = $app.querySelector(".opts");
+  opts.classList.add("fertig");
+  opts.querySelector(`[data-id="${id}"]`).classList.add("richtig");
+  if (!richtig) el.classList.add("falsch");
+  $app.querySelectorAll(".opt").forEach(o => { o.disabled = true; });
+  $app.querySelector(".bild").outerHTML = buehne(id);
+  geschichte(id, S.sound);
+  if (richtig) jubeln();
+
+  // Falsch → gleich nochmal wählen (höchstens einmal), danach geht's mit Bauen weiter
+  const c = S.cards[id], wieder = !richtig && !cur.nochmal;
+  if (wieder) einreihen({ id, mode: "waehlen", nochmal: 1 });
+  else { if (c) c.s = 1; einreihen({ id, mode: "bauen" }); }
+  speichern();
+  setzeFuss(richtig
+    ? fuss("Richtig! ✓", WEITER, "gut")
+    : fuss(`Nicht ganz – richtig ist die grüne Antwort.${wieder ? " Der Satz kommt gleich nochmal." : ""}`, WEITER, "nein"));
+}
+
+// 3 · Bauen: Bausteine in die richtige Reihenfolge tippen
+function bausteine(id) {
+  const t = teile(id);
+  const fremd = liste => mischen(liste.flatMap(teile)).filter(p => !t.includes(p));
+  // Ablenker bevorzugt aus ähnlichen Sätzen (z. B. 가세요 ↔ 계세요); kurze Sätze bekommen zwei, sonst wäre es zu leicht
+  const ablenker = [...new Set([...fremd(verwandte(id)), ...fremd(IDS.filter(x => x !== id))])].slice(0, t.length <= 2 ? 2 : 1);
+  let chips;
+  do { chips = mischen([...t, ...ablenker]); } while (chips.slice(0, t.length).join("|") === t.join("|"));
+  return chips;
+}
+
+function legen(i, perTipp) {
+  if (!bau || bau.gelegt >= teile(cur.id).length) return;
+  const t = teile(cur.id), chip = $app.querySelector(`.bs[data-i="${i}"]`);
+  if (!chip || chip.disabled) return;
+  const fehlerHier = () => { if (bau.fehlerBei !== bau.gelegt) { bau.fehlerBei = bau.gelegt; bau.fehler++; } };   // höchstens ein Fehler pro Stelle
+  if (bau.chips[i] !== t[bau.gelegt]) {
+    fehlerHier();
+    chip.classList.remove("wackel");
+    void chip.offsetWidth;
+    chip.classList.add("wackel");
+    clearTimeout(chip.uhr);
+    chip.uhr = setTimeout(() => chip.classList.remove("wackel"), 700);   // rot nur kurz
+    return;
+  }
+  if (perTipp) fehlerHier();
+  chip.classList.add("weg");
+  chip.disabled = true;
+  chip.setAttribute("aria-hidden", "true");
+  const ziel = $app.querySelector(".ziel");
+  const h = ziel.querySelector(".hinweis");
+  if (h) h.remove();
+  ziel.insertAdjacentHTML("beforeend", `<span class="bs" lang="ko">${esc(bau.chips[i])}</span>`);
+  bau.gelegt++;
+  if (bau.gelegt === t.length) gebaut();
+}
+
+function bauTipp() {
+  if (!bau) return;
+  const naechster = teile(cur.id)[bau.gelegt];
+  const i = bau.chips.findIndex((c, k) => c === naechster && !$app.querySelector(`.bs[data-i="${k}"]`).disabled);
+  if (i >= 0) legen(i, true);
+}
+
+function gebaut() {
+  const id = cur.id;
+  $app.querySelector(".ziel").outerHTML = koHtml(id, " enter");
+  $app.querySelector(".pool").remove();
+  $app.querySelector(".card").insertAdjacentHTML("beforeend", werkzeuge(id));
+  jubeln();
+  if (S.sound) sprechen(id);
+
+  let text = bau.fehler === 0 ? "Perfekt! ✓" : "Geschafft! ✓";
+  if (!cur.uebung) {
+    const c = S.cards[id];
+    if (bau.fehler >= 2 && !cur.nochmal) {        // holprig → gleich noch einmal bauen (einmal)
+      einreihen({ id, mode: "bauen", nochmal: 1 });
+      text = "Geschafft! Zur Sicherheit kommt der Satz gleich nochmal.";
+    } else if (c) {
+      c.l = 1; c.d = heute() + ABSTAENDE[1]; delete c.s;
+      R.schluss.push({ id, mode: "sagen", uebung: true });   // am Ende der Runde einmal ganz frei sagen
+    }
+    speichern();
+    zielPruefen();
+  }
+  setzeFuss(fuss(text, WEITER, "gut"));
+}
+
+// 4 · Sagen (oder Hören): aus dem Kopf, dann selbst bewerten
+function sagTipp() {
+  const t = teile(cur.id), ko = SAETZE[cur.id - 1].ko;
+  if (tippN >= t.length) return;
+  tippN++;
+  // Tipp = Anfang des echten Satzes, damit die Abstände stimmen (어디예요, nicht „어디 예요“)
+  let n = t.slice(0, tippN).join("").replace(/\s/g, "").length, i = 0;
+  while (n > 0 && i < ko.length) if (/[가-힣]/.test(ko[i++])) n--;
+  while (ko[i] === ",") i++;                                   // „네, …“ – das Komma gehört noch dazu
+  const rest = tippN < t.length ? (/[가-힣]/.test(ko[i]) ? "…" : " …") : "";
+  $app.querySelector(".tipp").textContent = ko.slice(0, i) + rest;
+}
+
+function aufdecken() {
+  if (aufgedeckt || !cur || (cur.mode !== "sagen" && cur.mode !== "hoeren")) return;
+  aufgedeckt = true;
+  const id = cur.id, card = $app.querySelector(".card");
+  if (cur.mode === "sagen") {
+    card.querySelector(".tipp").remove();
+    card.insertAdjacentHTML("beforeend", `<div class="loesung enter">${koHtml(id)}${werkzeuge(id)}</div>`);
+    if (S.sound) sprechen(id);
+  } else {
+    card.querySelector(".bild").outerHTML = buehne(id);
+    geschichte(id, false);
+    card.insertAdjacentHTML("beforeend", `<div class="loesung enter">${koHtml(id)}<p class="de">${esc(SAETZE[id - 1].de)}</p>${werkzeuge(id)}</div>`);
+  }
+  const sagen = cur.mode === "sagen";
+  setzeFuss(fuss(sagen ? "Wusstest du es?" : "Hast du es verstanden?",
+    `<button class="btn" data-act="again">Noch nicht</button><button class="btn main" data-act="good">${sagen ? "Gewusst" : "Verstanden"}</button>`));
+}
+
+function bewerten(gewusst) {
+  if (!aufgedeckt) return;
+  aufgedeckt = false;                  // gegen doppeltes Tippen
+  const id = cur.id, c = S.cards[id], t = heute(), diese = cur;
+  // nach „Gewusst“ kurz die Freude zeigen – aber nur weiter, wenn die Karte noch dieselbe ist (nicht schon beendet)
+  const danach = () => { if (gewusst) setTimeout(() => { if (cur === diese) weiter(); }, 380); else weiter(); };
+  if (cur.uebung) {    // Übung zum Schluss der Runde: ändert den Plan nicht
+    if (gewusst) jubeln();
+    danach();
+    return;
+  }
+  R.wdh++;
+  if (gewusst) {
+    // Eine Stufe weiter nur nach freiem Sagen ohne Tipp. Mit Tipp oder beim Hören bleibt der Abstand gleich.
+    if (cur.mode === "sagen" && !tippN) c.l = Math.min(c.l + 1, ABSTAENDE.length - 1);
+    c.d = t + ABSTAENDE[c.l];
+    jubeln();
+  } else {             // noch nicht → Stufe halbieren, gleich mit Bausteinen üben und am Schluss frei sagen
+    c.l = Math.max(1, Math.floor(c.l / 2));
+    c.d = t + ABSTAENDE[c.l];
+    einreihen({ id, mode: "bauen", uebung: true });
+    R.schluss.push({ id, mode: "sagen", uebung: true });
+  }
+  speichern();
+  zielPruefen();
+  danach();
+}
+
+function rundeEnde() {
+  Q = null;
+  if (!R || R.fertig === 0) { startseite(); return; }
+  zielPruefen();
+  fertigSeite();
+}
+
+function zurStart() {
+  Q = null; cur = null;
+  stumm();
+  startseite();
+}
+
+// ---------- Geschafft ----------
+function fertigSeite() {
+  ansicht = "fertig";
+  const tage = serie(), was = [];
+  if (R.neu) was.push(`${R.neu} ${R.neu === 1 ? "neuer Satz" : "neue Sätze"}`);
+  if (R.wdh) was.push(`${R.wdh} wiederholt`);
+  $app.innerHTML = `
+    <header class="bar"></header>
+    <section class="home fertig enter">
+      ${buehne(3)}
+      <h2>Geschafft!</h2>
+      <p class="sub">${was.join(" · ") || "Fleißig geübt!"}</p>
+      <p class="sub">${tage >= 2 ? `<b class="ok">${tage} Tage in Folge</b> – weiter so!` : "Morgen geht’s weiter."}</p>
+    </section>
+    <footer class="foot"><button class="btn main" data-act="home">Fertig</button></footer>`;
+  window.scrollTo(0, 0);
+  geschichte(3, false);
+  sperre();
+}
+
 // ---------- Startseite ----------
 function startseite() {
+  if (neueVersion) { location.reload(); return; }
   ansicht = "home";
   neuerTag();
+  if (!S.hilfe) { hilfeSeite(); return; }
   let gelernt = 0, lernt = 0;
   IDS.forEach(id => { const l = stufe(id); if (l >= SITZT_AB) gelernt++; else if (l >= 0) lernt++; });
-  const wdh = faellig().length, nn = neue().length, offen = wdh + nn;
-  const unberuehrt = IDS.length - gelernt - lernt;
-  const begonnen = gelernt + lernt > 0;
-
-  if (offen === 0 && begonnen) zielErreicht();
-  const tage = serie();
+  const due = faellig(), angefangen = due.filter(id => S.cards[id].l === 0).length;   // Verstehen/Bauen fehlen noch
+  const wdh = due.length - angefangen, nn = neue().length + angefangen, offen = wdh + nn;
+  const unberuehrt = ANZAHL - gelernt - lernt;
+  if (offen === 0 && gelernt + lernt > 0) zielErreicht();
+  const tage = serie(), erreicht = S.lastGoal === heute();   // erreicht: alles darüber hinaus ist freiwillig
 
   let unten;
   if (offen > 0) {
-    const teile = wdh && nn ? `${wdh} wiederholen + ${nn} neue`
-      : wdh ? `${wdh} ${wdh === 1 ? "Satz" : "Sätze"} wiederholen`
-      : `${nn} neue ${nn === 1 ? "Satz" : "Sätze"}`;
-    const min = Math.max(1, Math.round((wdh * 15 + nn * 40) / 60));
-    unten = `<p class="goal">Tagesziel für heute</p>
-      <p class="cap">${teile} · ca. ${min} Min.</p>
-      <button class="btn main" data-act="start">Lernen</button>`;
-  } else if (gelernt === IDS.length) {
-    unten = `<p class="goal"><span class="ok">✓</span> Alle ${IDS.length} Sätze gelernt</p>
+    const neuText = nn === 1 ? "1 neuer Satz" : `${nn} neue Sätze`;
+    const wdhText = wdh === 1 ? "1 Wiederholung" : `${wdh} Wiederholungen`;
+    const was = wdh && nn ? `${neuText} + ${wdhText}` : wdh ? wdhText : neuText;
+    const min = Math.max(1, Math.round((wdh * 20 + nn * 100) / 60));
+    unten = `<p class="goal">${erreicht ? '<span class="ok">✓</span> Tagesziel erreicht' : "Tagesziel für heute"}</p>
+      <p class="cap">${erreicht ? "Noch offen: " : ""}${was} · ca.&nbsp;${min}&nbsp;Min.</p>
+      <button class="btn main" data-act="start">${erreicht ? "Weiterlernen" : "Lernen"}</button>`;
+  } else if (gelernt === ANZAHL) {
+    unten = `<p class="goal"><span class="ok">✓</span> Alle ${ANZAHL} Sätze gelernt</p>
       <p class="cap">축하해요! Ab und zu kommen noch Wiederholungen.</p>`;
   } else {
     unten = `<p class="goal"><span class="ok">✓</span> Tagesziel erreicht</p>
-      <p class="cap">${unberuehrt > 0 ? "Morgen geht's weiter – mit 5 neuen Sätzen." : "Morgen geht's weiter."}</p>
-      ${unberuehrt > 0 ? `<button class="btn" data-act="more">Noch 5 neue Sätze lernen</button>` : ""}`;
+      <p class="cap">${unberuehrt > 0 ? "Morgen kommt der nächste Satz." : "Morgen geht’s weiter."}</p>
+      ${unberuehrt > 0 ? `<button class="btn" data-act="more">Heute noch einen Satz lernen</button>` : ""}`;
   }
 
-  const sichernFaellig = Object.keys(S.cards).length >= 10 && heute() - S.backup >= SICHERN_NACH;
+  const sichernFaellig = Object.keys(S.cards).length >= 6 && heute() - S.backup >= SICHERN_NACH;
 
   $app.innerHTML = `
     <header class="bar">
       <span class="streak">${tage >= 2 ? `${tage} Tage in Folge` : ""}</span>
-      <button class="pill" data-act="sound" aria-label="Ton ${S.sound ? "ausschalten" : "einschalten"}">${S.sound ? ICON.sound + "Ton an" : ICON.mute + "Ton aus"}</button>
+      <button class="pill" data-act="sound" aria-pressed="${S.sound}">${S.sound ? ICON.sound + "Ton an" : ICON.mute + "Ton aus"}</button>
     </header>
     <section class="home">
-      <h1 lang="ko">100 문장</h1>
-      <p class="sub">100 Sätze für den Alltag</p>
+      <h1 lang="ko">30 문장</h1>
+      <p class="sub">30 Sätze für den Alltag</p>
       <button class="grid" data-act="list" aria-label="Alle Sätze anzeigen">${IDS.map(id => `<i class="dot ${punkt(id)}"></i>`).join("")}</button>
       <p class="legend">
         <span><i class="dot known"></i>${gelernt} gelernt</span>
@@ -443,70 +980,117 @@ function startseite() {
       ${unten}
       <div class="links">
         <button class="link" data-act="list">Alle Sätze</button>
+        <button class="link" data-act="hilfe">So geht’s</button>
         <button class="link${sichernFaellig ? " nudge" : ""}" data-act="backup">Lernstand sichern</button>
       </div>
       <p class="sig">made by Chang for Nina<span class="katze">${ICON.katze}</span></p>
     </footer>`;
+  window.scrollTo(0, 0);
+  sperre();
+}
+
+// ---------- So geht's ----------
+function hilfeSeite() {
+  ansicht = "hilfe";
+  $app.innerHTML = `
+    <header class="bar">${S.hilfe ? `<button class="icon" data-act="home" aria-label="Zurück">${ICON.close}</button>` : ""}</header>
+    <section class="page enter">
+      ${buehne(1)}
+      <h2>${S.hilfe ? "So lernst du jeden Satz" : "Hallo Nina!<br>So lernst du jeden Satz:"}</h2>
+      <ol class="stufen">
+        <li><span><b>Kennenlernen</b>ansehen, anhören, nachsprechen</span></li>
+        <li><span><b>Verstehen</b>hören und die Bedeutung antippen</span></li>
+        <li><span><b>Bauen</b>aus Bausteinen zusammensetzen</span></li>
+        <li><span><b>Sagen</b>aus dem Kopf, laut – dann aufdecken</span></li>
+      </ol>
+      <p class="text muted">Jeden Tag ein neuer Satz – in 30 Tagen kannst du alle. Gelernte Sätze kommen in immer größeren Abständen wieder, manchmal auch nur zum Hören.</p>
+      <p class="text muted">Immer laut sprechen! Mit „Selbst sprechen“ hörst du dich direkt nach dem Original.</p>
+    </section>
+    <footer class="foot"><button class="btn main" data-act="hilfe-ok">${S.hilfe ? "Verstanden" : "Los geht’s"}</button></footer>`;
+  geschichte(1, false);
+  sperre();
+  window.scrollTo(0, 0);
 }
 
 // ---------- Alle Sätze ----------
-let aufgeklappt = 0;   // in der Liste geöffneter Satz
-
 function liste() {
   ansicht = "list";
   $app.innerHTML = `
     <header class="bar sticky">
       <button class="icon" data-act="home" aria-label="Zurück">${ICON.close}</button>
       <span class="count">Alle Sätze</span>
+      <span class="platz"></span>
     </header>
-    <p class="list-hint">Satz antippen zum Anhören, Überspringen oder Vorziehen.</p>
-    <ol class="list">${IDS.map(zeile).join("")}</ol>
-    <div class="list-end"><button class="btn" style="width:100%" data-act="backup">Lernstand sichern</button></div>`;
+    <p class="list-hint">Antippen zum Ansehen, Anhören und Üben.</p>
+    <ol class="list">${IDS.map(id => {
+      const s = SAETZE[id - 1], vor = stufe(id) < 0 && S.prio.includes(id);
+      return `<li><button class="row-btn" data-act="satz" data-id="${id}">
+        ${bild(id, true)}
+        <span><span class="lk" lang="ko">${esc(s.ko)}</span><span class="ld">${esc(s.de)}</span></span>
+        <i class="dot ${punkt(id)}${vor ? " next" : ""}"></i>
+      </button></li>`;
+    }).join("")}</ol>`;
+  window.scrollTo(0, listenScroll);
+  sperre();
+}
+
+// Ein Satz im Detail – zum freien Üben, Überspringen oder Vorziehen
+function satzSeite(id) {
+  if (ansicht === "list") listenScroll = window.scrollY;
+  stumm();
+  ansicht = "satz";
+  aktiv = id;
+  const s = SAETZE[id - 1];
+  $app.innerHTML = `
+    <header class="bar">
+      <button class="icon" data-act="list" aria-label="Zurück zur Liste">${ICON.close}</button>
+      <span class="blaettern">
+        <button class="icon" data-act="satz" data-id="${id - 1}" ${id === 1 ? "disabled" : ""} aria-label="Vorheriger Satz">${ICON.back}</button>
+        <span class="count">${id} / ${ANZAHL}</span>
+        <button class="icon" data-act="satz" data-id="${id + 1}" ${id === ANZAHL ? "disabled" : ""} aria-label="Nächster Satz">${ICON.vor}</button>
+      </span>
+      <span class="platz"></span>
+    </header>
+    <section class="card enter">
+      <p class="tag">${esc(s.c)}</p>
+      ${buehne(id)}
+      ${koHtml(id)}
+      <p class="de">${esc(s.de)}</p>
+      ${wortFuerWort(id)}${notiz(id)}${werkzeuge(id)}
+    </section>
+    <footer class="foot">${satzFuss(id)}</footer>`;
+  geschichte(id, S.sound);
+  sperre();
   window.scrollTo(0, 0);
 }
 
-function zeile(id) {
-  const s = SAETZE[id - 1], l = stufe(id), vor = l < 0 && S.prio.includes(id);
-  let chips = "";
-  if (aufgeklappt === id) {
-    chips = `<div class="chips">
-      <button class="chip" data-act="say" data-id="${id}">${ICON.sound}Anhören</button>
-      ${l >= SITZT_AB
-        ? `<button class="chip" data-act="relearn" data-id="${id}">Wieder üben</button>`
-        : `<button class="chip" data-act="known" data-id="${id}">Kann ich schon</button>`}
-      ${l < 0 ? `<button class="chip${vor ? " on" : ""}" data-act="prio" data-id="${id}">${vor ? "Kommt als Nächstes ✓" : "Als Nächstes lernen"}</button>` : ""}
-    </div>`;
-  }
-  return `<li data-id="${id}">
-    <button class="row-btn" data-act="toggle" data-id="${id}" aria-expanded="${aufgeklappt === id}">
-      <i class="dot ${punkt(id)}${vor ? " next" : ""}"></i>
-      <span><span class="lk" lang="ko">${esc(s.ko)}</span><span class="ld">${esc(s.de)}</span></span>
-    </button>${chips}</li>`;
+function satzFuss(id) {
+  const l = stufe(id), vor = l < 0 && S.prio.includes(id);
+  const naechster = S.prio.find(x => !S.cards[x]) === id;
+  const status = l >= SITZT_AB ? "Status: gelernt ✓" : l >= 0 ? "Status: im Lernen"
+    : vor ? (naechster ? "Status: kommt als Nächstes dran" : "Status: vorgemerkt") : "Status: noch nicht gelernt";
+  const knoepfe = (l >= SITZT_AB
+      ? `<button class="btn klein" data-act="relearn" data-id="${id}">Wieder üben</button>`
+      : `<button class="btn klein" data-act="known" data-id="${id}">Kann ich schon</button>`)
+    + (l < 0 ? `<button class="btn klein" data-act="prio" data-id="${id}">${vor ? "Doch nicht als Nächstes" : "Als Nächstes lernen"}</button>` : "");
+  return `<p class="cap">${status}</p><div class="row">${knoepfe}</div>`;
 }
 
-function zeileNeu(id) {
-  const li = $app.querySelector(`li[data-id="${id}"]`);
-  if (li) li.outerHTML = zeile(id);
-}
-
-function aufklappen(id) {
-  const vorher = aufgeklappt;
-  aufgeklappt = vorher === id ? 0 : id;
-  if (vorher) zeileNeu(vorher);
-  if (aufgeklappt) zeileNeu(aufgeklappt);
-}
-
-function listenAktion(art, id) {
-  if (art === "known") {            // kann sie schon → zählt als gelernt, Kontrolle in 30 Tagen
+function satzAktion(art, id) {
+  if (art === "known") {            // kann sie schon → zählt als gelernt
     S.cards[id] = { l: KANN_SCHON, d: heute() + ABSTAENDE[KANN_SCHON] };
     S.prio = S.prio.filter(x => x !== id);
-  } else if (art === "relearn") {   // doch wieder üben → ist in der nächsten Runde dran
-    S.cards[id] = { l: 0, d: heute() };
-  } else if (art === "prio") {      // als Nächstes neu lernen (oder wieder zurücknehmen)
-    S.prio = S.prio.includes(id) ? S.prio.filter(x => x !== id) : [...S.prio, id];
+    toast("Als gelernt markiert ✓");
+  } else if (art === "relearn") {   // doch wieder üben → beim nächsten Lernen alle Schritte von vorn
+    S.cards[id] = { l: 0, d: heute(), k: 1 };
+    toast("Kommt beim nächsten Lernen dran ✓");
+  } else if (art === "prio") {      // als Nächstes neu lernen (oder zurücknehmen)
+    const war = S.prio.includes(id);
+    S.prio = war ? S.prio.filter(x => x !== id) : [...S.prio, id];
+    if (!war) toast(S.prio.find(x => !S.cards[x]) === id ? "Kommt als nächster neuer Satz ✓" : "Vorgemerkt ✓");
   }
   speichern();
-  zeileNeu(id);
+  setzeFuss(satzFuss(id));
 }
 
 // ---------- Lernstand sichern ----------
@@ -516,6 +1100,7 @@ function sichernSeite() {
     <header class="bar">
       <button class="icon" data-act="home" aria-label="Zurück">${ICON.close}</button>
       <span class="count">Lernstand sichern</span>
+      <span class="platz"></span>
     </header>
     <section class="page enter">
       <h2>Sicherung erstellen</h2>
@@ -528,12 +1113,13 @@ function sichernSeite() {
       <p class="text muted">Neues Handy oder App neu installiert? Kopiere den gespeicherten Text und füge ihn hier ein.</p>
       <button class="btn" data-act="import">Sicherung einfügen</button>
     </section>`;
+  sperre();
   window.scrollTo(0, 0);
 }
 
 async function exportieren() {
   const kopie = Object.assign({}, S, { backup: heute() });
-  const text = `100 문장 – Sicherung vom ${datum(heute())}\n100S1:${btoa(JSON.stringify(kopie))}`;
+  const text = `30 문장 – Sicherung vom ${datum(heute())}\n30S1:${btoa(JSON.stringify(kopie))}`;
   const fertig = meldung => { S.backup = heute(); speichern(); sichernSeite(); if (meldung) toast(meldung); };
   try {
     if (navigator.share) { await navigator.share({ text }); fertig("Gesichert ✓"); return; }
@@ -552,13 +1138,25 @@ async function exportieren() {
 function importieren() {
   const eingabe = window.prompt("Gespeicherte Sicherung hier einfügen:");
   if (!eingabe) return;
-  const m = eingabe.match(/100S1:([A-Za-z0-9+/=]+)/);
+  const m = eingabe.match(/30S1:([A-Za-z0-9+/=]+)/);
+  if (!m && /100S1:/.test(eingabe)) { alert("Diese Sicherung stammt aus der alten App „100 문장“ und passt nicht zu den 30 Sätzen hier. Sätze, die du schon kannst, markierst du unter „Alle Sätze“ mit „Kann ich schon“."); return; }
   let d = null;
   try { d = m && JSON.parse(atob(m[1])); } catch (e) {}
-  if (!d || typeof d.cards !== "object") { alert("Das ist leider keine gültige Sicherung."); return; }
-  const n = Object.keys(d.cards).length;
-  if (!confirm(`Sicherung mit ${n} begonnenen Sätzen übernehmen?\nDer jetzige Lernstand wird dabei ersetzt.`)) return;
-  S = Object.assign(LEER(), d);
+  if (!d || !d.cards || typeof d.cards !== "object") { alert("Das ist leider keine gültige Sicherung."); return; }
+  // nur gültige Einträge übernehmen (unbekannte Sätze oder kaputte Werte würden das Lernen stören)
+  const zahl = x => Number.isInteger(x) && x >= 0;
+  const neu = LEER(), karten = neu.cards;
+  for (const [k, c] of Object.entries(d.cards)) {
+    if (!IDS.includes(+k) || !c || !zahl(c.l) || c.l >= ABSTAENDE.length || !zahl(c.d)) continue;
+    karten[+k] = Object.assign({ l: c.l, d: c.d }, c.s ? { s: 1 } : {}, c.k ? { k: 1 } : {});
+  }
+  neu.prio = [...new Set((Array.isArray(d.prio) ? d.prio : []).filter(id => IDS.includes(id)))];
+  for (const k of ["day", "introToday", "extra", "streak", "lastGoal", "backup"]) if (zahl(d[k])) neu[k] = d[k];
+  neu.sound = d.sound !== false;
+  neu.hilfe = true;
+  const n = Object.keys(karten).length;
+  if (!confirm(`Sicherung mit ${n === 1 ? "1 begonnenen Satz" : `${n} begonnenen Sätzen`} übernehmen?\nDer jetzige Lernstand wird dabei ersetzt.`)) return;
+  S = neu;
   speichern();
   startseite();
   toast("Lernstand wiederhergestellt ✓");
@@ -567,44 +1165,56 @@ function importieren() {
 // ---------- Bedienung ----------
 $app.addEventListener("click", e => {
   const el = e.target.closest("[data-act]");
-  if (!el || Date.now() < sperreBis) return;
+  if (!el || el.disabled || Date.now() < sperreBis) return;
+  const id = +el.dataset.id || aktiv;
   switch (el.dataset.act) {
-    case "start":  start(); break;
-    case "more":   S.extra += 5; speichern(); start(); break;
-    case "home":   zurStart(); break;
-    case "list":   aufgeklappt = 0; liste(); break;
-    case "backup": sichernSeite(); break;
-    case "export": exportieren(); break;
-    case "import": importieren(); break;
-    case "toggle": aufklappen(+el.dataset.id); break;
+    case "start":    start(); break;
+    case "more":     S.extra += NEU_PRO_TAG; speichern(); start(); break;
+    case "home":     zurStart(); break;
+    case "list":     stumm(); liste(); break;
+    case "satz":     satzSeite(id); break;
+    case "hilfe":    hilfeSeite(); break;
+    case "hilfe-ok": S.hilfe = true; speichern(); startseite(); break;
+    case "backup":   sichernSeite(); break;
+    case "export":   exportieren(); break;
+    case "import":   importieren(); break;
     case "known":
     case "relearn":
-    case "prio":   listenAktion(el.dataset.act, +el.dataset.id); break;
-    case "sound":  S.sound = !S.sound; speichern(); startseite(); break;
-    case "reveal": aufdecken(); break;
-    case "speak":  sprechen(cur.id); break;
-    case "say":    sprechen(+el.dataset.id); break;
-    case "next":   antwort("next"); break;
-    case "again":  antwort("again"); break;
-    case "good":   antwort("good"); break;
+    case "prio":     satzAktion(el.dataset.act, id); break;
+    case "sound":    S.sound = !S.sound; speichern(); startseite(); break;
+    case "szene":    { const ton = S.sound && szeneMitTon(); if (ton) stumm(); geschichte(id, ton); } break;   // mit Ton: wie „Anhören“
+    case "play":     sprechen(id); break;
+    case "slow":     sprechen(id, "l"); break;
+    case "rec":      aufnahme(id); break;
+    case "next":     kennengelernt(); break;
+    case "pick":     gewaehlt(el); break;
+    case "chip":     legen(+el.dataset.i); break;
+    case "hint":     bauTipp(); break;
+    case "tipp":     sagTipp(); break;
+    case "reveal":   aufdecken(); break;
+    case "again":    bewerten(false); break;
+    case "good":     bewerten(true); break;
+    case "weiter":   weiter(); break;
   }
 });
 
-// Tastatur (am Computer): Leertaste = aufdecken/weiter, ← = nochmal, → = gewusst, Esc = zurück
+// Tastatur (am Computer): Leertaste/Enter = Hauptknopf, ← = nochmal, → = gewusst, Esc = zurück
 document.addEventListener("keydown", e => {
-  if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest("button")) return;
+  if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;   // gedrückt gehaltene Taste nicht wiederholen
   const k = e.key;
-  if (!cur) {
-    if (k === "Escape" && ansicht !== "home") zurStart();
-    else if (k === "Enter" && $app.querySelector('[data-act="start"]')) start();
+  if (k === "Escape") { if (ansicht !== "home") zurStart(); return; }
+  if ((k === " " || k === "Enter") && e.target.matches && e.target.matches('[role="button"]')) { e.preventDefault(); e.target.click(); return; }
+  if ((k === " " || k === "Enter") && !e.target.closest("button")) {
+    const b = $app.querySelector(".foot .btn.main");
+    if (b) { e.preventDefault(); b.click(); }
     return;
   }
-  if (k === "Escape") return zurStart();
-  if (cur.mode === "intro") { if (k === " " || k === "Enter" || k === "ArrowRight") { e.preventDefault(); antwort("next"); } return; }
-  if (!aufgedeckt) { if (k === " " || k === "Enter") { e.preventDefault(); aufdecken(); } return; }
-  if (k === "ArrowLeft" || k === "1") antwort("again");
-  else if (k === "ArrowRight" || k === "2") antwort("good");
+  const act = { ArrowLeft: "again", 1: "again", ArrowRight: "good", 2: "good" }[k];
+  if (act) { const b = $app.querySelector(`[data-act="${act}"]`); if (b) b.click(); }
 });
+
+// iPhone: ohne touchstart-Lauscher zeigt Safari beim Antippen keinen :active-Zustand
+document.addEventListener("touchstart", () => {}, { passive: true });
 
 // Neuer Tag, während die App offen im Hintergrund lag
 document.addEventListener("visibilitychange", () => { if (!document.hidden && ansicht === "home") startseite(); });
@@ -613,6 +1223,11 @@ startseite();
 
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   navigator.serviceWorker.register("sw.js").catch(() => {});
+  // Neue Version wurde aktiv (nicht beim allerersten Start): auf der Startseite gleich neu laden, sonst beim nächsten Mal dort
+  if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener("controllerchange", () => {
+    neueVersion = true;
+    if (ansicht === "home") startseite();
+  });
 }
 </script>
 </body>

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Standbilder</title>
+<!--
+  Zeigt jede Geschichte aus bilder.js als Bildfolge: vier eingefrorene Momente pro Szene.
+  Aufruf: werkzeuge/standbilder.html?von=1&bis=6   (optional &nur=3,7,20, &dunkel=1, &probe=probe/20.js für einen Entwurf)
+  Als Bild speichern (Chrome ohne Fenster), z. B.:
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \
+      --window-size=1260,1180 --virtual-time-budget=4000 --screenshot=szenen-1-6.png \
+      "http://localhost:8765/werkzeuge/standbilder.html?von=1&bis=6"
+-->
+<style>
+  :root { --bg: #F6F4EF; --fg: #1D1C1A; --muted: #8B887F; --accent: #2F7A65; }
+  .dunkel { --bg: #141413; --fg: #EDEBE6; --muted: #8E8B84; --accent: #6DBEA3; }
+  body { margin: 0; padding: 16px; background: var(--bg); color: var(--fg); font: 13px -apple-system, "Apple SD Gothic Neo", system-ui, sans-serif; }
+  .zeile { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+  .kopf { width: 150px; flex: none; line-height: 1.4; }
+  .kopf b { font-size: 16px; margin-right: 4px; }
+  .kopf small, .bild small { color: var(--muted); }
+  .bild { width: 260px; flex: none; }
+  .bild svg { display: block; width: 260px; height: 156px; color: var(--fg); overflow: visible; outline: 1px dashed rgba(127, 127, 127, .25); }
+  .bild.spricht small { color: var(--accent); font-weight: 600; }
+</style>
+</head>
+<body>
+<script src="../saetze.js"></script>
+<script src="../bilder.js"></script>
+<script>
+  // Probe: ein Entwurf für einzelne Szenen, ohne bilder.js anzufassen (&probe=probe/20.js).
+  // Die Datei setzt BILDER[n] und STORY[n] neu und kann zusätzliches CSS in BILDER_CSS_PROBE liefern.
+  const probe = new URLSearchParams(location.search).get("probe");
+  if (probe && /^[\w\/.-]+\.js$/.test(probe)) document.write(`<script src="${probe}"><\/script>`);
+</script>
+<script>
+  const p = new URLSearchParams(location.search);
+  if (p.get("dunkel")) document.documentElement.classList.add("dunkel");
+  const zusatzCss = typeof BILDER_CSS_PROBE !== "undefined" ? BILDER_CSS_PROBE : "";
+  document.head.insertAdjacentHTML("beforeend", `<style>${BILDER_CSS}\n${zusatzCss}</style>`);
+  const von = Math.max(1, +(p.get("von") || 1));
+  const bis = Math.min(SAETZE.length, +(p.get("bis") || SAETZE.length));
+  const nur = (p.get("nur") || "").split(",").map(Number).filter(Boolean);
+  const zeilen = [];
+  for (let id = von; id <= bis; id++) {
+    if (nur.length && !nur.includes(id)) continue;
+    const st = (typeof STORY !== "undefined" && STORY[id]) || { spricht: 0, dauer: 0 };
+    const momente = [
+      [Math.round(st.spricht * 0.3), "Anfang"],
+      [Math.round(st.spricht * 0.8), "kurz vorher"],
+      [st.spricht + 400, "Nina spricht"],
+      [st.dauer + 100, "Ende"],
+    ];
+    zeilen.push(`<div class="zeile">
+      <div class="kopf"><b>${id}</b>${SAETZE[id - 1].ko}<br><small>${SAETZE[id - 1].de}</small><br><small>spricht ${st.spricht} ms · Ende ${st.dauer} ms</small></div>
+      ${momente.map(([t, name]) => `<div class="bild${name === "Nina spricht" ? " spricht" : ""}">
+        <svg class="szene story" data-t="${t}" viewBox="0 0 200 120" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">${BILDER[id] || ""}</svg>
+        <small>${name} · ${t} ms</small></div>`).join("")}
+    </div>`);
+  }
+  document.body.insertAdjacentHTML("beforeend", zeilen.join(""));
+  // Jede Szene auf ihren Zeitpunkt einfrieren
+  requestAnimationFrame(() => {
+    document.querySelectorAll("svg[data-t]").forEach(svg => {
+      svg.getAnimations({ subtree: true }).forEach(a => { a.pause(); a.currentTime = +svg.dataset.t; });
+    });
+    document.title = "fertig";
+  });
+</script>
+</body>
+</html>

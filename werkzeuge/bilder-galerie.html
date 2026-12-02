@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>30 문장 – Bilder</title>
+<style>
+  :root { --bg: #F6F4EF; --fg: #1D1C1A; --muted: #8B887F; --line: #DEDAD1; --accent: #2F7A65; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #141413; --fg: #EDEBE6; --muted: #8E8B84; --line: #34332F; --accent: #6DBEA3; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 20px 16px 48px; background: var(--bg); color: var(--fg);
+    font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 18px; }
+  h1 { font-size: 18px; margin: 0; font-weight: 600; }
+  header label, .hinweis { color: var(--muted); font-size: 13px; display: flex; gap: 6px; align-items: center; }
+  button { font: inherit; color: inherit; background: none; border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+  .raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 26px 20px; }
+  .karte { display: flex; flex-direction: column; gap: 5px; }
+  .zeile { display: flex; align-items: flex-end; gap: 12px; }
+  .gross { width: 260px; height: 156px; cursor: pointer; }
+  .klein { width: 56px; height: 34px; }
+  .rahmen .gross, .rahmen .klein { outline: 1px dashed var(--line); }
+  .szene { display: block; width: 100%; height: 100%; overflow: visible; color: var(--fg); }
+  .szene.mini { stroke-width: 5; }
+  .nr { color: var(--muted); font-variant-numeric: tabular-nums; margin-right: 4px; }
+  .ko { font-family: "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif; font-weight: 600; }
+  .de { color: var(--muted); }
+  .takt { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .takt i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--muted); display: inline-block; }
+  .takt i.an { background: var(--accent); border-color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>30 문장 – Bilder</h1>
+  <button id="neu">Alle abspielen</button>
+  <label><input type="checkbox" id="rahmen"> Rahmen</label>
+  <span class="hinweis">Bild antippen = Geschichte neu abspielen · Punkt = Nina spricht</span>
+</header>
+<div class="raster" id="raster"></div>
+
+<script src="../saetze.js"></script>
+<script src="../bilder.js"></script>
+<script>
+  document.head.insertAdjacentHTML("beforeend", `<style>${BILDER_CSS}</style>`);
+
+  // Zum genauen Hinsehen: ?gross=1.6 (Faktor), ?nur=5,6,7 (Auswahl), ?still (nur Endbild), ?zeit=1.5 (Geschichte bei 1,5 s anhalten)
+  const q = new URLSearchParams(location.search);
+  const faktor = +q.get("gross") || 1, nur = (q.get("nur") || "").split(",").filter(Boolean).map(Number);
+  const still = q.has("still"), zeit = q.has("zeit") ? +q.get("zeit") : null;
+  if (faktor !== 1) document.head.insertAdjacentHTML("beforeend",
+    `<style>.gross{width:${260 * faktor}px;height:${156 * faktor}px}.raster{grid-template-columns:repeat(auto-fill,minmax(${260 * faktor + 70}px,1fr))}</style>`);
+
+  const bild = (id, mini) =>
+    `<svg class="szene${mini ? " mini" : ""}" viewBox="0 0 200 120" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${BILDER[id] || ""}</svg>`;
+
+  const raster = document.getElementById("raster");
+  raster.innerHTML = SAETZE.map((s, i) => nur.length && !nur.includes(i + 1) ? "" : `
+    <div class="karte" data-id="${i + 1}">
+      <div class="zeile">
+        <div class="gross">${bild(i + 1)}</div>
+        <div class="klein">${bild(i + 1, true)}</div>
+      </div>
+      <div><span class="nr">${i + 1}</span><span class="ko">${s.ko}</span></div>
+      <div class="de">${s.de}</div>
+      <div class="takt"><i></i>spricht ${((STORY[i + 1] || {}).spricht / 1000).toFixed(1)} s · fertig ${((STORY[i + 1] || {}).dauer / 1000).toFixed(1)} s</div>
+    </div>`).join("");
+
+  // wie in der App: .story spielt einmal ab, nach „dauer“ kommt .lebt dazu
+  function spielen(karte) {
+    const svg = karte.querySelector(".gross .szene"), punkt = karte.querySelector(".takt i");
+    const st = STORY[+karte.dataset.id] || { spricht: 0, dauer: 0 };
+    clearTimeout(karte.t1); clearTimeout(karte.t2);
+    svg.classList.remove("story", "lebt");
+    punkt.classList.remove("an");
+    void svg.getBoundingClientRect();
+    if (still) { punkt.classList.add("an"); return; }
+    svg.classList.add("story");
+    if (zeit != null) {
+      svg.getAnimations({ subtree: true }).forEach(a => { a.pause(); a.currentTime = zeit * 1000; });
+      punkt.classList.toggle("an", zeit * 1000 >= st.spricht);
+      return;
+    }
+    karte.t1 = setTimeout(() => punkt.classList.add("an"), st.spricht);
+    karte.t2 = setTimeout(() => svg.classList.add("lebt"), st.dauer);
+  }
+
+  const alle = () => document.querySelectorAll(".karte").forEach(spielen);
+  alle();
+  document.getElementById("neu").onclick = alle;
+  raster.addEventListener("click", e => { const g = e.target.closest(".gross"); if (g) spielen(g.closest(".karte")); });
+  document.getElementById("rahmen").onchange = e => document.body.classList.toggle("rahmen", e.target.checked);
+</script>
+</body>
+</html>
