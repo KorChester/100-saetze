@@ -2,7 +2,7 @@
 // Neue Versionen kommen nur über die Nummer und immer komplett (Seite, Sätze, Bilder und Ton passen zusammen):
 // Bei JEDER Veröffentlichung die Nummer erhöhen (v1 → v2), dann lädt das Handy die neue Version gleich beim nächsten Start.
 // node werkzeuge/test.js erinnert daran.
-const CACHE = "30-saetze-v1";
+const CACHE = "30-saetze-v2";
 const KERN = ["./", "./index.html", "./saetze.js", "./bilder.js", "./manifest.webmanifest", "./audio/zeiten.json"];
 const EXTRA = ["./icon-180.png", "./icon-192.png", "./icon-512.png"];
 for (let i = 1; i <= 30; i++) {

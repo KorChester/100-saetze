@@ -1,4 +1,4 @@
-# 30 문장
+# Hanmadi
 
 Eine minimalistische Lern-App: die 30 wichtigsten koreanischen Alltagssätze. Zu jedem Satz läuft eine kleine Szene als Geschichte ab: wo man ihn sagt und zu wem.
 

@@ -8,11 +8,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="30 문장">
+<meta name="apple-mobile-web-app-title" content="Hanmadi">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>30 문장</title>
+<title>Hanmadi</title>
 <style>
   :root {
     --bg: #F6F4EF;
@@ -81,6 +81,23 @@
   /* Startseite */
   .home { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 16px 0 24px; }
   h1 { font-family: var(--ko); font-size: 36px; font-weight: 700; letter-spacing: -0.01em; }
+  /* Name: Antippen zeigt eine kleine Sprechblase mit der Bedeutung */
+  .titel { position: relative; }
+  .name { -webkit-tap-highlight-color: transparent; }
+  .namensinfo {
+    position: absolute; z-index: 1; top: calc(100% + 12px); left: 50%; width: 264px; margin-left: -132px;
+    padding: 16px 18px 18px; border-radius: 18px; background: var(--soft); color: var(--fg); text-align: center; box-shadow: 0 8px 28px rgba(0, 0, 0, .08);
+    animation: blubb .34s cubic-bezier(.3, 1.45, .55, 1); transform-origin: 50% -12px;
+  }
+  .namensinfo::before { content: ""; position: absolute; top: -6px; left: 50%; width: 14px; height: 14px; margin-left: -7px; background: inherit; border-radius: 3px 0 0 0; transform: rotate(45deg); }
+  .ni-ko { font-family: var(--ko); font-size: 28px; font-weight: 700; }
+  .ni-wort { margin-top: 2px; font-size: 14px; color: var(--muted); }
+  .ni-wort b { font-family: var(--ko); font-weight: 600; color: var(--fg); }
+  .ni-text { margin-top: 10px; font-size: 15px; line-height: 1.45; }
+  .ni-katze { position: absolute; right: 18px; top: -25px; animation: hop .6s .3s cubic-bezier(.3, 1.5, .5, 1) both; }
+  .ni-katze svg { display: block; width: 28px; height: 28px; }
+  .titel.offen + .sub { visibility: hidden; }   /* die Blase steht an seiner Stelle */
+  @keyframes blubb { from { opacity: 0; transform: scale(.6); } }
   .sub { margin-top: 8px; color: var(--muted); font-size: 15px; line-height: 1.45; }
   .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; width: min(100%, 232px); margin-top: 36px; padding: 4px; }
   .dot { display: block; aspect-ratio: 1; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--line); }
@@ -522,6 +539,16 @@ let listenScroll = 0;
 let neueVersion = false; // neue App-Version aktiv → beim nächsten Gang zur Startseite neu laden (nie mitten in einer Runde)
 
 const sperre = () => { sperreBis = Date.now() + 300; };
+
+// Sprechblase zum Namen auf der Startseite: an = true/false, ohne Angabe umschalten
+function nameZeigen(an) {
+  const knopf = $app.querySelector(".name"), info = $app.querySelector("#namensinfo");
+  if (!knopf || !info) return;
+  if (an === undefined) an = info.hidden;
+  info.hidden = !an;
+  knopf.closest(".titel").classList.toggle("offen", an);
+  knopf.setAttribute("aria-expanded", String(an));
+}
 
 function toast(text) {
   const el = document.createElement("div");
@@ -967,7 +994,15 @@ function startseite() {
       <button class="pill" data-act="sound" aria-pressed="${S.sound}">${S.sound ? ICON.sound + "Ton an" : ICON.mute + "Ton aus"}</button>
     </header>
     <section class="home">
-      <h1 lang="ko">30 문장</h1>
+      <div class="titel">
+        <h1><button class="name" data-act="name" aria-expanded="false" aria-controls="namensinfo">Hanmadi</button></h1>
+        <div class="namensinfo" id="namensinfo" hidden>
+          <span class="ni-katze">${ICON.katze}</span>
+          <p class="ni-ko" lang="ko">한마디</p>
+          <p class="ni-wort"><b lang="ko">한</b> ein · <b lang="ko">마디</b> Wort</p>
+          <p class="ni-text">So sagt man auf Koreanisch zu ein paar Worten – einem kurzen Satz. Jeden Tag lernst du hier einen.</p>
+        </div>
+      </div>
       <p class="sub">30 Sätze für den Alltag</p>
       <button class="grid" data-act="list" aria-label="Alle Sätze anzeigen">${IDS.map(id => `<i class="dot ${punkt(id)}"></i>`).join("")}</button>
       <p class="legend">
@@ -1119,7 +1154,7 @@ function sichernSeite() {
 
 async function exportieren() {
   const kopie = Object.assign({}, S, { backup: heute() });
-  const text = `30 문장 – Sicherung vom ${datum(heute())}\n30S1:${btoa(JSON.stringify(kopie))}`;
+  const text = `Hanmadi – Sicherung vom ${datum(heute())}\n30S1:${btoa(JSON.stringify(kopie))}`;
   const fertig = meldung => { S.backup = heute(); speichern(); sichernSeite(); if (meldung) toast(meldung); };
   try {
     if (navigator.share) { await navigator.share({ text }); fertig("Gesichert ✓"); return; }
@@ -1164,6 +1199,7 @@ function importieren() {
 
 // ---------- Bedienung ----------
 $app.addEventListener("click", e => {
+  if (!e.target.closest('[data-act="name"]')) nameZeigen(false);   // Tippen irgendwo sonst schließt die Sprechblase
   const el = e.target.closest("[data-act]");
   if (!el || el.disabled || Date.now() < sperreBis) return;
   const id = +el.dataset.id || aktiv;
@@ -1174,6 +1210,7 @@ $app.addEventListener("click", e => {
     case "list":     stumm(); liste(); break;
     case "satz":     satzSeite(id); break;
     case "hilfe":    hilfeSeite(); break;
+    case "name":     nameZeigen(); break;
     case "hilfe-ok": S.hilfe = true; speichern(); startseite(); break;
     case "backup":   sichernSeite(); break;
     case "export":   exportieren(); break;
@@ -1202,7 +1239,7 @@ $app.addEventListener("click", e => {
 document.addEventListener("keydown", e => {
   if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;   // gedrückt gehaltene Taste nicht wiederholen
   const k = e.key;
-  if (k === "Escape") { if (ansicht !== "home") zurStart(); return; }
+  if (k === "Escape") { if (ansicht !== "home") zurStart(); else nameZeigen(false); return; }
   if ((k === " " || k === "Enter") && e.target.matches && e.target.matches('[role="button"]')) { e.preventDefault(); e.target.click(); return; }
   if ((k === " " || k === "Enter") && !e.target.closest("button")) {
     const b = $app.querySelector(".foot .btn.main");

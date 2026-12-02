@@ -547,7 +547,7 @@ test("Vormerken: nur der erste vorgemerkte Satz „kommt als Nächstes dran“",
 test("Sicherung einfügen: nur gültige Einträge übernehmen", async () => {
   const w = await welt({ stand: stand() });
   const sicherung = { cards: { 1: { l: 2, d: 5 }, 99: { l: 1, d: 1 }, 2: null, 3: { l: "x", d: 1 } }, prio: [5, 77], streak: "viel", hilfe: true };
-  w.W.__antwort = "30 문장 – Sicherung\n30S1:" + btoa(JSON.stringify(sicherung));
+  w.W.__antwort = "Hanmadi – Sicherung\n30S1:" + btoa(JSON.stringify(sicherung));
   await w.tippe('[data-act="backup"]');
   await w.tippe('[data-act="import"]');
   ist(w.log().includes("BESTÄTIGEN Sicherung mit 1 begonnenen Satz übernehmen?\nDer jetzige Lernstand wird dabei ersetzt."), "Rückfrage in der Einzahl", w.log().filter(l => l.startsWith("BEST")));
@@ -695,6 +695,30 @@ test("Fehlende Aufnahme: Handy-Stimme springt genau einmal ein", async () => {
   await w.tippe('[data-act="satz"][data-id="5"]');
   await w.zeit(3000);
   ist(w.log().filter(l => l.startsWith("HANDY")).length === 1, "einmal Handy-Stimme", w.log().filter(l => l.startsWith("HANDY") || l.includes("005")));
+});
+
+test("Name antippen: Sprechblase erklärt 한마디, Tippen woanders oder Esc schließt sie", async () => {
+  const w = await welt({ stand: stand() });
+  const offen = () => !w.$("#namensinfo").hidden;
+  ist(w.text(".name") === "Hanmadi" && !offen(), "Name da, Blase zu", w.text(".name"));
+  await w.tippe(".name");
+  ist(offen() && w.$(".name").getAttribute("aria-expanded") === "true", "Antippen öffnet");
+  ist(/한마디/.test(w.text("#namensinfo")) && /kurzen Satz/.test(w.text("#namensinfo")), "Erklärung", w.text("#namensinfo"));
+  await w.tippe(".name");
+  ist(!offen() && w.$(".name").getAttribute("aria-expanded") === "false", "nochmal antippen schließt");
+  await w.tippe(".name");
+  await w.tippe("#namensinfo .ni-text");
+  ist(!offen() && w.T.ansicht === "home", "Tippen auf die Blase schließt, Startseite bleibt");
+  await w.tippe(".name");
+  await w.tippe(".legend");
+  ist(!offen(), "Tippen daneben schließt");
+  await w.tippe(".name");
+  w.d.body.dispatchEvent(new w.W.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  ist(!offen(), "Esc schließt");
+  await w.tippe(".name");
+  await w.tippe('[data-act="start"]');
+  ist(w.T.ansicht === "card", "Lernen geht trotz offener Blase sofort los", w.T.ansicht);
+  ist(!w.fehler().length, "keine Fehler", w.fehler());
 });
 
 test("Ton aus: Szene antippen bleibt still", async () => {
